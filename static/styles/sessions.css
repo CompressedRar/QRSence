@@ -1,0 +1,443 @@
+.sessions-container{
+    width: 96%;
+    height: auto;
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    padding-left: 2%;
+    padding-right: 2%;
+}
+
+.select-dept{
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    height: 10%;
+    align-items: center;
+    justify-content: space-between;
+}
+.select-dept h1 {
+    font-size: 4rem;
+}
+.departments {
+    width: 20vw;
+    height: 7vh;
+    border-style: none;
+    text-align: left;
+    padding: 2px;
+    font-family: 'Outfit';
+    font-size: 0.9rem;
+    border-radius: 5px;
+    border-style: solid;
+    border-width: 1px;
+    padding-left: 10px;
+    border-color:  black;
+    color:   white;
+    background-color: black;
+    transition-duration: 0.5s;
+}
+.departments::placeholder {
+    margin-left: 10px;
+}
+.departments:hover {
+}
+.add-session{
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    flex-direction: row;
+    height: 10vh;
+}
+.add-session button {
+    height: 7vh;
+    width: 100%;
+    border-style: solid;
+    transition-duration: 0.4s;
+    border-radius: 7px;
+    color: white;
+    background-color: black;
+    border-style: none;
+    font-weight: 500;
+    font-size: 1.1rem;
+    font-family: 'Outfit';
+    border-width: 1px;
+    border-style: solid;
+    border-color: black;
+}
+.add-session button:hover {
+    background-color: rgb(255, 185, 35);
+    color: white;
+    border-color: rgb(255, 185, 35);
+}
+table {
+    border-radius: 10px;
+    border: 0;
+}
+table tr:nth-child(even){
+    background-color: rgb(240, 240, 240);
+}
+
+table th{
+    border-style: none;
+    color:   white;
+    background-color: black;
+    width: auto;
+    font-weight: 400;
+}
+table td {
+    border-style: none;
+    text-align: center;
+}
+
+table tr {
+    border-style: none;
+    height: 7vh;
+    transition-duration: 0.5s;
+}
+
+table tr:nth-child(even){
+    background-color: rgb(241, 241, 241);
+}
+
+table tr:hover {
+    background-color: rgb(255, 185, 35);
+}   
+.add-session-container {
+    display: none;
+    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 8;
+    background-color: rgba(30, 30, 30, 0.5);
+}
+
+
+.session-details {
+    background-color: white;
+    width: 40%;
+    height: 85%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-left: 2.5%;
+    padding-right: 2.5%;
+}
+
+.title-label {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.target-time {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.time-range {
+    display: flex;
+    justify-content: center;
+    align-items: first baseline;
+    flex-direction: column;
+}
+
+.time-range input[type="time"]{
+    height: 40px;
+    font-family: 'Outfit';
+    text-align: center;
+    font-size: 1rem;
+    border-style: solid;
+    border-radius: 5px;
+    width: 500px;
+    border-width: 1px; border-color:black;
+}
+.all-time {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
+}
+
+.session-description {
+    width: 90%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+.session-header {
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+}
+.session-description input{
+    font-family: 'Outfit';
+    font-weight: 400;
+    font-size: 1rem;
+    width: 500px;
+    height: 40px;
+    padding-left: 10px;
+    border-style: solid;
+    border-radius: 5px;
+    border-width: 1px; border-color:black;
+}
+
+
+.session-description select {
+    font-family: 'Outfit';
+    font-weight: 400;
+    font-size: 1rem;
+    padding: 10px;
+    text-align: center;
+    width: 513px;
+    height: 40px;
+    border-style: solid;
+    border-radius: 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border-width: 1px; border-color:black;
+}
+
+.start, .confirm{
+    margin-top: 10px;
+    width: 90%;
+    height: 45px;
+    border-style: none;
+    border-radius: 5px;
+    color: white;
+    font-family: "Outfit";
+    font-size: 1rem;
+    background-color:  rgb(255, 185, 35);
+    border-width: 1px; border-color:black;
+}
+
+#close, #close-update{
+    z-index: 10;
+    position: relative;
+    left: 45%;
+    bottom: 5%;
+    color: white;
+    font-size: 3.7rem;
+}
+@keyframes popup {
+    0% {
+        bottom: -15%;
+    }
+    20%, 75% {
+        bottom: 5%;
+    }
+    100% {
+        bottom: -15%;
+    }
+}
+
+.register {
+    animation: popup 8s;
+    position: fixed;
+    bottom: -15%;
+    left: 5%;
+    padding: 20px;
+    font-size: 1rem;
+    background-color:rgb(255, 185, 35);
+    border-radius: 5px;
+    color: black;
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.options {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    justify-items: center;
+    align-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    width: 150px;
+}
+
+#opts{
+    width: 150px;
+}
+.approve, .deny, .time {
+    padding: 5px;
+    width: 60px;
+    background-color: black;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-size: 0.9rem;
+    border-radius: 3px;
+    transition-duration: 1s;
+    height: 30px;
+}
+
+
+
+.approve {
+    background-color: rgb(98, 197, 98);
+    color:black;
+    border-style: none;
+    width: 70px;
+    height: 40px;
+    font-family: 'Nunito';
+    font-weight: bold;
+    text-align: center;
+}
+
+.time {
+    width: 140px;
+    height: 30px;
+}
+
+
+@keyframes rotate {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+#loading {
+    font-size: 5vw;
+    position: fixed;
+    left: 45vw;
+    animation: rotate 1.5s;
+    animation-iteration-count: infinite;
+}
+
+.generator-contain {
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(12,12,12,0.8);
+    top:0%;
+    left: 0%;
+    position: fixed;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+
+}
+.pair{
+    width: 100%;
+}
+.enter-classroom {
+    display: flex;
+    padding: 40px;
+    border-radius: 5px;
+    background-color: black;
+    color: white;
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    align-items: first baseline;
+    gap: 20px;
+    font-size: 1.1rem;
+    scale: 1.4;
+    font-family: 'Nunito';
+}
+
+.enter-classroom input[type="text"],.enter-classroom input[type="password"],.enter-classroom input[type="tel"],.enter-classroom input[type="email"] {
+    padding: 10px;
+    background-color: rgb(16, 16, 16);
+    border-style: solid;
+    border-color: white;
+    border-radius: 5px;
+    border-width: 1px;
+    width: 90%;
+    color:white;
+    align-self: center;
+    font-family: 'Nunito';
+    transition-duration: 1s;
+}
+
+.enter-classroom input[type="submit"] {
+    margin-top: 10px;
+    padding: 10px;
+    font-family: 'Outfit';
+    border-radius: 5px;
+    align-self: center;
+    color: black;
+    font-weight: light;
+    background-color: rgb(255, 185, 35);
+    border-style: none;
+    width: 100%;
+    transition-duration: 1s;
+}
+
+.enter-classroom input:read-only {
+    border-style: solid;
+    border-color: black;
+    color: black;
+    background-color: rgb(255, 185, 35);
+}
+
+.enter-classroom input:read-only::placeholder {
+    color: black;
+}
+
+.confirmation-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100vw;
+    height: 100vh;
+    position: fixed;
+    top: 0%;
+    left: 0%;
+    background-color: rgba(12,12,12,0.8);
+}
+
+.yesorno {
+    color: white;
+    scale: 0.7;
+    width: 40%;
+    height: 20%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-color: black;
+    border-radius: 10px;
+    gap: 20px;
+    padding: 20px;
+}
+
+.yesorno label {
+    font-size: 2rem;
+}
+.choices-container {
+    display: flex;
+    flex-direction: row;
+    width: 60%;
+    justify-content: space-between;
+}
+
+.choices-container button {
+    background-color: rgb(255, 185, 35);
+    color: black;
+    border-style: none;
+    border-radius: 10px;
+    width:45%;
+    padding: 20px;
+    font-size: 1.2rem;
+}

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='styles/teacher-login.css') }}">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,100..700,0..1,-50..200" />
+        <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300&family=Nunito:wght@300&family=Outfit:wght@300..900&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&display=swap" rel="stylesheet">
+    </head>
+    <body>
+        <div class="verify-email-container" id = "verify-container" >
+            <div class="verify">
+                <h1>Verification</h1>
+                <label>A verification code was sent to your email. Enter the code to proceed with resetting the password.</label>
+                <div style="display: flex;flex-direction: row;width: 90%;gap:10px">
+                    <input type="text" id = "code-textbox" placeholder="Verification Code" value=" ">
+                    <button id = "verify-button">Verify</button>    
+                </div>
+            </div>
+        </div>
+
+        <div class="verify-email-container" id = "email-container" style="display: none;">
+            <div class="verify">
+                <h1>Verification</h1>
+                <label>Please enter your email address. The verification code will be sent to it.</label>
+                <div style="display: flex;flex-direction: row;width: 90%;gap:10px">
+                    <input type = "email" placeholder="Email Address" name = "username" pattern="[a-z0-9._%+\-]+@gmail.com" id="email-textbox">
+                    <button id = "email-button">Verify</button>
+                </div>
+            </div>
+        </div>
+        <div class="verify-email-container" id = "change-container" style="display: none;">
+            <form class="verify" action = "/teachers/forgot/verified" method="POST" onsubmit="event.preventDefault(); validateMuna();" id ="change-form">
+                <h1>Change Password</h1>
+                <label>You may now insert your new password.</label>
+                    <input type="text" name = "stdnum" id = "ditonum" hidden>
+                    <input type="text" name = "stdemail" id = "ditoemail" hidden>
+                    <input type = "password" placeholder="Password (Minimum of 8 characters)" id="change-password" minlength="8" name="pass" required>
+                    <input type = "password" placeholder="Confirm Password" id="change-confirm" minlength="8" required>                    
+                    <button id = "change-button">Change Password</button>
+            </form>
+        </div>
+        <div class="sign-in-container">
+            <div class="splash-container">
+                <img src="{{ url_for('static', filename='images/teacher.png') }}">
+            </div>
+            <div class="sign-in-form" >
+                <div class="sign-title">
+                    <p style="display: flex;flex-direction: row;">
+                        <label style="padding-left: 0px;">QRSe</label><label class="n">n</label><label class="c">c</label><label>e</label><label style="margin-left: 10px;margin-top: 10px; font-size: 0.8rem;">Teacher</label>
+                    </p>
+                </div>
+                
+                <div class="form">
+                    <form action = "/teachers/authenticate" method="POST">
+                        <input type = "text" name = "fingerprint" id = "fingerprint" hidden>
+                        {% with messages = get_flashed_messages(with_categories = true)%}
+                            {% if messages%}
+                                {% for category, message in messages%}
+                                    {%if category == "teacher_login"%}
+                                        <p class="error">{{message}}</p>
+                                    {%endif%}
+                                {%endfor%}
+                            {%endif%}
+                        {%endwith%}
+                        <div class="textboxes">
+                            <input type = "email" placeholder="Email Address" pattern="[a-z0-9._%+\-]+@gmail.com" name = "username">
+                        </div>
+                        <div class="textboxes">
+                            <input type = "password" placeholder="Password" name = "password">
+                        </div>
+                        <div class="forgot">
+                            <a id = "edit-button">Forgot Password?</a>
+                        </div>
+                        <input type="submit" value="LOGIN" style="background-color: rgb(255, 185, 35);color: black;">
+                    </form>
+                </div>
+                <div class="sign-header" style="display: flex;gap: 10px;margin: 10px;">
+                    <label style="font-size: 0.9rem;">        
+                        Don't have an account? <a href="/registration" style = "color: rgb(38, 139, 255);">Register here.</a>
+                    </label>
+                    <label style="font-size: 0.9rem;">
+                        Are you a student? <a href="/" style = "color: rgb(38, 139, 255);">Sign in here.</a>
+                    </label>
+                </div>
+            </div>
+        </div>
+        <span class="material-symbols-outlined" id="close-button" style="display: none;">close</span>
+        {% with messages = get_flashed_messages(with_categories = true)%}
+                            {% if messages%}
+                                {% for category, message in messages%}
+                                    {%if category == "teacher_success"%}
+                                        <p class="register">{{message}}</p>
+                                    {%endif%}
+                                {%endfor%}
+                            {%endif%}
+                        {%endwith%}
+        <script>
+            function messageToAll(message){
+                var confirmPrompt = document.createElement("p");
+                confirmPrompt.setAttribute("class","register");
+                confirmPrompt.textContent = message;
+                document.body.append(confirmPrompt);
+            }
+            function loading(element){
+                for(const i of element.children){
+                    i.style.display = "none";
+                }
+                element.innerHTML +=`<span class="material-symbols-outlined loadingicon" >autorenew</span>`;
+            }
+            var verificationCode = String(Math.floor(Math.random()*100000000));
+
+            var verifyContainer = document.getElementById("verify-container");
+            var verifyCode = document.getElementById("code-textbox");
+            var verifyButton = document.getElementById("verify-button");
+            
+            verifyButton.addEventListener("click", ()=>{
+
+                loading(verifyButton);
+
+                setTimeout(()=>{
+                    if(String(verifyCode.value).trim() == verificationCode){
+                        messageToAll("Account verified.");
+                        verifyContainer.style.display = "none";
+                        changeContainer.style.display = "flex";
+                }
+                else {
+                        messageToAll("Incorrect verification code.");
+                } 
+                verifyButton.textContent = "Verify";
+                }, 2000);
+
+            });
+            var currentEmail = '';
+            var emailContainer = document.getElementById("email-container");
+            var emailCode = document.getElementById("email-textbox");
+            var emailButton = document.getElementById("email-button");
+
+
+            emailButton.addEventListener("click", ()=>{
+                loading(emailButton);    
+                fetch("https://qrsence-default-rtdb.firebaseio.com/accounts/teachers.json").then(x => x.json()).then(res => {
+                    var stdnums = Object.keys(res);
+                    var found = false;
+                    for(const i of stdnums){
+                        if (res[i]["login_details"]["username"] == emailCode.value){
+                            messageToAll("The teacher account was found using that email.");
+                            found = true;
+                            fetch(`http://127.0.0.1:5000/verification-code/?email=${emailCode.value}&code=${verificationCode}`).then(x=>x.json()).then(res =>{
+                            
+                                emailContainer.style.display = "none";
+                                changeID.value = i;
+                                changeUsername.value = emailCode.value;
+                                verifyContainer.style.display = "flex";
+                                emailButton.textContent = "Verify";
+                            });
+
+                            break;
+                        }
+                    }
+
+                    if (!found){
+                        messageToAll("There is no account was found using that email.");
+                    }
+                });
+            });
+            var changeContainer = document.getElementById("change-container");
+            var changeForm = document.getElementById("change-form");
+            var changePass = document.getElementById("change-password");
+            var changePassConfirm = document.getElementById("change-confirm");
+            var changeID = document.getElementById("ditonum");
+            var changeUsername = document.getElementById("ditoemail");
+            var changeButton = document.getElementById("change-button");
+
+            function validateMuna(){
+                loading(changeButton);
+                if(changePass.value != changePassConfirm.value){
+                    messageToAll("The passwords do not match.");
+                    changeButton.textContent = "Change Password";
+                    return false;
+                }
+                else {
+                    changeForm.submit();
+                    changeButton.textContent = "Change Password";
+                }
+            }
+            var forgotPassButton = document.getElementById("edit-button");
+            var forgotCloseButton = document.getElementById("close-button");
+            
+            forgotPassButton.addEventListener("click",()=>{
+                emailContainer.style.display = "flex";
+                forgotCloseButton.style.display = "flex";
+            });
+
+            forgotCloseButton.addEventListener("click",()=>{
+                emailContainer.style.display = "none";
+                verifyContainer.style.display = "none";
+                changeContainer.style.display = "none";
+                forgotCloseButton.style.display = "none";
+            });
+        </script>
+    </body>
+</html>

@@ -1,0 +1,536 @@
+
+body {
+    overflow: auto;
+    font-family: 'Nunito';
+    background-color: #000f1b;
+    color: white;
+    background-blend-mode: overlay;
+    background-image: url('/static/images/bg.jpg');
+}
+
+#std-open, #back {
+    transition-duration: 0.5s;
+    border-style: solid;
+            background-color: #000f1b;
+            border-width: 2px;
+            border-radius: 5px;
+            border-color: rgb(50,50,50);
+            padding: 5px;
+}
+
+#std-open:hover, #back:hover {
+    border-color: aliceblue;
+}
+
+::-webkit-scrollbar {
+    width: 1px;
+}
+.all_students{
+    font-family: 'Outfit';
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+}
+
+table {
+    border-radius: 10px;
+    width: 90%;
+    border: 0;
+}
+table tr:nth-child(even){
+    background-color: rgb(240, 240, 240);
+}
+
+table th{
+    border-style: none;
+    color:   white;
+    background-color: black;
+    width: auto;
+    font-weight: 400;
+}
+table td {
+    border-style: none;
+    text-align: center;
+}
+
+table tr {
+    border-style: none;
+    height: 7vh;
+}
+table tr:nth-child(even){
+    background-color: rgb(248, 248, 248);
+}
+#close {
+    z-index: 10;
+    position: relative;
+    left: 45%;
+    bottom: 0%;
+    color: white;
+    font-size: 3.7rem;
+}
+
+
+#scan {
+    display: block;
+    background-color: rgb(0, 0, 0,0.8);
+    width: 50%; 
+}
+
+.tools {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 15px;
+}
+
+.tools a {
+    background-color: black;
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+    font-family: 'Outfit';
+    width: 150px;
+    height: 60px;
+    color: white;
+    text-decoration: none;
+    transition-duration: 0.5s;
+}
+
+.tools a:hover {
+    border-color: aliceblue;
+}
+
+.scanner {
+    width: 100vw;
+    height: 100vh;
+    position: fixed;
+    background-color: rgba(16, 16, 16, 0.7);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    left: 0;
+    top: 0;
+}
+
+
+
+.add-class {
+    display: flex;
+    flex-direction: row;
+    width: 90%;
+    height: 50px;
+    justify-content: space-between;
+    justify-self: center;
+    align-items: center;
+    margin-top: 10px;
+    margin-bottom: 40px;
+}
+
+#initiate-class:disabled {
+    transition-duration: 1s;
+    background-color: #000f1b;
+    color: red;
+    
+    border-style: solid;
+    }
+#initiate-class:hover, .add-class select:hover, .report-info select:hover, .report-info label:hover {
+    border-color: aliceblue;
+}
+
+.add-class button,  .add-class select, .report-info select, .report-info label{
+    width: 49.5%;
+    height: 100%;
+    background-color: #000e19;
+    color: white;
+    font-family: 'Nunito';
+    border-style: solid;
+    
+    border-style: solid;
+    border-width: 2px;
+    border-radius: 5px;
+    border-color: rgb(40,40,40);
+    transition-duration: 1s;
+}
+.seshtitle {
+    font-size: 2rem;
+}
+
+.student-list {
+    padding: 10px;
+    border-left-style: solid;
+    border-color: white;
+    color: white;
+    width: 300px;
+    background-color: rgba(1, 1, 1, 0.95);
+    position: fixed;
+    height: 100%;
+    right: -350px;
+    transition-duration: 1s;
+    top: 0%;
+}
+
+.student-bar {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 10%;
+    flex-direction: row;
+    gap: 10px;
+}
+
+.choice {
+    height: 50%;
+    width: 49%;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom-style: solid;
+    border-width: 0px;
+    transition-duration: 0.2s;
+}
+
+.student-container{
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 90%;
+    overflow-y: scroll;
+
+}
+
+.student-container::-webkit-scrollbar {
+    width: 0;
+}
+.student {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 10px;
+}
+.student .profile {
+    background-image: url("https://storage.googleapis.com/qrsence.appspot.com/2022-0230.png");
+    width: 40px;
+    background-position: center;
+    background-size: cover;
+    height: 40px;
+    border-radius: 50%;
+    
+}
+.student .student-info {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.85rem;
+}
+
+
+.past-classes {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-start;
+    align-items: first baseline;
+    width: 90%;
+    align-self: center;
+    justify-self: center;
+    
+}
+
+#class-title {
+    margin:100px;
+    margin-left: 75px;
+    font-weight: 500;
+    font-size: 3rem;
+}
+
+.active {
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    background-color: #000f1b;
+    color: white;
+    gap: 20px;
+    justify-content: space-between;
+    width: 29%;
+    
+    border-style: solid;
+    border-width: 2px;
+    border-radius: 5px;
+    border-color: rgb(40,40,40);
+}
+
+
+.information {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.class-info, .stats  {
+    display: flex;
+    flex-direction: column;
+    font-weight: 100;
+    font-size: 0.9rem;
+}
+.main-title {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: last baseline;
+    gap: 20px;
+}
+
+.stats {
+    
+}
+.term {
+    font-size: 2rem;
+}
+.details {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.details div, .details input[type="submit"]{
+    padding: 10px;
+    font-family: 'Nunito';
+    font-weight: bold;
+    border-style: none;
+    border-radius: 5px;
+    width: 40%;
+    background-color: rgb(255, 185, 35);
+    color: black;
+} 
+.date {
+    color: rgb(160, 159, 159);
+}
+
+@keyframes popup {
+    0% {
+        bottom: -15%;
+    }
+    20%, 75% {
+        bottom: 5%;
+    }
+    100% {
+        bottom: -15%;
+    }
+}
+.register {
+    animation: popup 8s;
+    position: fixed;
+    bottom: -15%;
+    left: 5%;
+    padding: 20px;
+    font-size: 1rem;
+    background-color:rgb(255, 185, 35);
+    border-radius: 5px;
+    color: black;
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.options {
+    text-align: center;
+    background-color: rgb(255, 185, 35);
+    color: black;
+    padding: 10px;
+    transition-duration: 0.5s;
+    width: 50%;
+    border-radius: 5px;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+.attendance-container {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(12,12,12,0.6);
+    backdrop-filter: blur(5px);
+    width: 100%;
+    height: 100%;
+    
+    position: fixed;
+    top: 0%;
+    left: 0%;
+}
+.attendance {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: first baseline;
+    width: 90%;
+    height: 90%;
+    background-color: rgba(12,12,12,0.95);
+    border-style: solid;
+    border-color: white;
+    border-width: 1px;
+    border-radius: 5px;
+    z-index: 10;
+    backdrop-filter: blur(5px);
+    color: white;
+    gap: 10px;
+}
+
+.total {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    width: 100%;
+}
+
+.pair {
+    margin: 10px;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+.pair span{
+    align-self: center;
+    justify-self: center;
+    scale: 0.8;
+}
+.attendance-students::-webkit-scrollbar {
+    width: 1px;
+}
+.absent {
+    color: red;
+}
+.late {
+    color: rgb(255, 204, 110);
+}
+.present {
+    color: rgb(10, 226, 10);
+}
+
+.stat-label {
+    text-rendering: geometricPrecision;
+}
+.attendance-students {
+    display: flex;
+    flex-direction: column;
+    align-items: first baseline;
+    width: 100%;
+    height: 80%;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.attendees {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    width: 20%;
+    height: 5%;
+}
+
+.main-info {
+    display: flex;
+    flex-direction: column;
+}
+.report-info {
+    width: 30%;
+    gap: 10px;
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+}
+.report-info select,.report-info label {
+    padding: 10px;
+}
+
+.report-info label {
+    background-color: rgb(255, 185, 35);
+    color: black;
+    transition-duration: 0.5s;
+    
+
+}
+.report-info label:hover{
+    background-color: black;
+    color: rgb(255, 185, 35);
+    border-color: rgb(255, 185, 35);
+}
+
+.report-info label:active {
+    background-color: black;
+    color: rgb(255, 185, 35);
+}
+.infos {
+    display: flex;
+    flex-direction: row;
+    align-items: first baseline;
+    width: 86%;
+    justify-self: center;
+    justify-content: space-between;
+    color: white;
+    background-color: #000e19;
+    font-family: 'Nunito';
+    padding: 2%;
+    
+    border-style: solid;
+    border-width: 2px;
+    border-radius: 5px;
+    border-color: rgb(40,40,40);
+}
+
+@keyframes ikot {
+    0%{
+        transform: rotate(0deg);
+    }
+    100%{
+        transform: rotate(1080deg);
+    }
+}
+
+.loadingicon {
+    transition-duration: 1s;
+    animation:ikot 5s;
+}
+
+.classAttendance {
+    background-color: rgb(255, 185, 35);
+    color: black;
+    padding: 10px;
+    transition-duration: 0.5s;
+    width: 60%;
+    font-size: 1rem;
+    border-radius: 5px;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+.remove-admit {
+    background-color: #000f1b;
+    color: white;
+    border-style: solid;
+    border-radius: 50px;
+    transition-duration: 0.5s;
+}
+
+.remove-admit:hover {
+    background-color: red;
+    color: #000e19;
+}

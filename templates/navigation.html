@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='styles/admin.css') }}">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,100..700,0..1,-50..200" />
+        <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300&family=Nunito:wght@300&family=Outfit:wght@300..900&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&display=swap" rel="stylesheet">
+    </head>
+    <body>
+        <div class="top-bar" style="width: 100%;margin: 0;">
+            <label style="padding-left: 20px;">QRSe</label><label class="n">n</label><label class="c">c</label><label>e</label><label style="margin-left: 10px;margin-bottom: 20px; font-size: 0.7rem;">Administrator</label>
+        </div>
+        <div class="the-content">
+            <div class="nav-bar">
+                <a class="links" href="/dashboard">
+                    <span class="material-symbols-outlined">
+                        dashboard
+                    </span>
+                    <label>Dashboard</label>
+                </a>
+                <a class="links" href="/sessions">
+                    <span class="material-symbols-outlined">
+                        exit_to_app
+                    </span>
+                    <label>Classrooms</label>
+                </a>
+                <!--
+                <a class="links" href="/subjects">
+                    <span class="material-symbols-outlined">
+                        app_registration
+                    </span>
+                    <label>Subjects</label>
+                </a>-->
+                <a class="links" href="/student_accounts">
+                    <span class="material-symbols-outlined">
+                        transcribe
+                    </span>
+                    <label>Students</label>
+                </a>
+                
+                <a class="links" href="/teacher_accounts">
+                    <span class="material-symbols-outlined">
+                        settings_accessibility
+                    </span>
+                    <label>Teachers</label>
+                </a>
+                <a class="links" id = "logou">
+                    <span class="material-symbols-outlined">
+                        door_open
+                    </span>
+                    <label>Logout</label>
+                </a>
+            </div>
+            
+            <div class="main-content">
+                {% block content%}
+    
+                {% endblock %}
+            </div>
+        </div>
+        <script>
+            document.getElementById("logou").addEventListener("click", ()=>{
+                if(confirm("Do you want to logout?")){
+                    window.location.href  = "/teacher/logout";
+                }
+            })
+        </script>
+    </body>
+</html>

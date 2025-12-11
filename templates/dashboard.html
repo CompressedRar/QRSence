@@ -1,0 +1,605 @@
+{% extends "navigation.html" %}
+
+{% block content%}
+<head>
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='styles/dashboard.css') }}">
+</head>
+<body>
+    <iframe id = "dl-file" style="display: none;"></iframe>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <div class="dashboard-container">
+        <div class="select-dept">
+            <h1>Dashboard</h1>
+            
+        </div>
+        <div class="statistics">
+            <a class="stats" href="/student_accounts">
+                <label>Total Students</label>
+                <h1 id = "students">0</h1>
+            </a>
+            <a class="stats" href="/sessions" style="display: none;">
+                <label>Total Presences</label>
+                <h1 id = "presences">0</h1>  
+            </a>
+            <a class="stats" href="/sessions" style="display: none;">
+                <label>Total Absences</label>
+                <h1 id = "absences">0</h1>
+            </a>
+            <a class="stats" href="/sessions" style="display: none;">
+                <label>Total Lates</label>
+                <h1 id = "lates">0</h1>
+            </a>
+            <a class="stats" href="/teacher_accounts">
+                <label>Total Teachers</label>
+                <h1 id = "total-teachers">0</h1>
+            </a>
+            <a class="stats" href="/sessions">
+                <label>Total Classes</label>
+                <h1 id = "total-classes">0</h1>
+            </a>
+            <a class="stats" href="/sessions">
+                <label>Total Classrooms</label>
+                <h1 id = "total-classrooms">0</h1>
+            </a>
+        </div>
+        <div class="statistics" style="margin-top: 20px;">
+            <a class="stats" href="/subjects" style="display: none;">
+                <label>Total Subjects</label>
+                <h1 id = "total-subjects">0</h1>
+            </a>
+            
+        </div>
+        <h1>Population Ratios</h1>
+        
+        <div class="graphs">
+            <div class="graph">
+                <h2 style="justify-self: center;">Students</h2>
+                <canvas id = "ratio" style="padding: 20px;"></canvas>
+            </div>
+            <div class="graph">
+                <h2 style="justify-self: center;">Teachers</h2>
+                <canvas id = "teacher-ratio" style="padding: 20px;"></canvas>
+            </div>
+        </div>
+        <h1>Attendance Stats</h1>
+        <h2>Presents</h2>
+        <div class="graphs">
+            <div class="graph">
+                <canvas id = "fifth"></canvas>
+            </div>
+            <div class="graph">
+                <canvas id = "sixth"></canvas>
+            </div>
+        </div>
+        <h2>Lates</h2>
+        <div class="graphs">
+            <div class="graph">
+                <canvas id = "first"></canvas>
+            </div>
+            <div class="graph">
+                <canvas id = "second"></canvas>
+            </div>
+        </div>
+        <h2>Absents</h2>
+        <div class="graphs">
+            <div class="graph">
+                <canvas id = "third"></canvas>
+            </div>
+            <div class="graph">
+                <canvas id = "fourth"></canvas>
+            </div>
+        </div>
+        
+    </div>
+    {% with messages = get_flashed_messages(with_categories = true)%}
+                            {% if messages%}
+                                {% for category, message in messages%}
+                                    {%if category == "classroom"%}
+                                        <p class="register">{{message}}</p>
+                                    {%endif%}
+                                {%endfor%}
+                            {%endif%}
+                        {%endwith%}
+    <script>
+        var totalSubjects = document.getElementById("total-subjects");
+        var totalTeachers = document.getElementById("total-teachers");
+        var totalClassrooms = document.getElementById("total-classrooms");
+        var totalClasses = document.getElementById("total-classes");
+
+        var totalStudents = document.getElementById("students");
+        var totalLates = document.getElementById("lates");
+        var totalPresences = document.getElementById("presences");
+        var totalAbsences = document.getElementById("absences");
+
+        const ratioStudents = document.getElementById('ratio');
+        const ratioTeachers = document.getElementById('teacher-ratio');
+        const latesPerSubs = document.getElementById('first');
+        const latesByH = document.getElementById('second');
+        const absentsPerSubs = document.getElementById('third');
+        const absentsByH = document.getElementById('fourth');
+        const presentsPerSubs = document.getElementById('fifth');
+        const presentsByH = document.getElementById('sixth');
+
+        window.onunhandledrejection = event => {
+            console.warn(`UNHANDLED PROMISE REJECTION: ${event.reason}`);
+        };
+
+    window.onerror = function(message, source, lineNumber, colno, error) {
+        console.warn(`UNHANDLED ERROR: ${error.stack}`);
+    };
+        triggerDownload();
+        function triggerDownload(){
+            document.getElementById("dl-file").setAttribute("src", "{{ url_for('static', filename='images/shapes.png') }}");
+        }
+            try {
+                latesPerSubject();   
+            }
+            catch(err){
+                console.clear();
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while.");
+            }
+            try {
+                latesByHour();   
+            }
+            catch(err){
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while.");
+            }
+            
+            try {
+                
+                absentsByHour(); 
+            }
+            catch(err){
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while.");
+            }
+
+            try {
+                
+                absentsPerSubject(); 
+            }
+            catch(err){
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while.");
+            }
+
+            try {
+                presentsByHour(); 
+            }
+            catch(err){
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while.");
+            }
+
+            try {
+                presentsPerSubject();   
+            }
+            catch(err){
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while.");
+            }
+            
+            getDatas();
+
+
+        function messageToAll(message){
+            var confirmPrompt = document.createElement("p");
+            confirmPrompt.setAttribute("class","register");
+            confirmPrompt.textContent = message;
+            document.body.append(confirmPrompt);
+        }
+        
+        function getDatas(){
+            try {
+                fetch("https://qrsence-default-rtdb.firebaseio.com/subjects.json").then(x => x.json()).then(result =>{
+                    totalSubjects.textContent = Object.keys(result).length;
+                }).catch(error => {
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while and check your internet connection.");
+                });
+            }
+            catch(err){
+                messageToAll("Firebase is not responding at the moment. Please wait for a while.");
+            }
+            try {
+                fetch("https://qrsence-default-rtdb.firebaseio.com/accounts/users.json").then(x => x.json()).then(result =>{
+                    totalStudents.textContent = Object.keys(result).length;
+                    var keys = Object.keys(result);
+                    var departments = {
+                        "cs":0,
+                        "ed":0,
+                        "hm":0
+                    }; 
+                    for(const i of keys){
+                        if(String(result[i]["year_section"]).includes("BSCS")){
+                            departments["cs"]+=1;
+                        }
+                        else if(String(result[i]["year_section"]).includes("BSED") || String(result[i]["year_section"]).includes("BEED")){
+                            departments["ed"]+=1;
+                        }
+                        else if(String(result[i]["year_section"]).includes("BSHM")){
+                            departments["hm"]+=1;
+                        }
+                    }
+                    const data = {
+                        labels: [
+                            'Hospitality Management',
+                            'Education',
+                            'Computer Science'
+                        ],
+                        datasets: [{
+                            label: 'Students',
+                            data: [departments["hm"], departments["ed"],departments["cs"]],
+                            backgroundColor: [
+                            'rgb(255, 99, 132)',
+                            'rgb(54, 162, 235)',
+                            'rgb(255, 205, 86)'
+                            ],
+                            hoverOffset: 4
+                        }]
+                    };
+                    new Chart(ratioStudents,{
+                        type: 'doughnut',
+                        data: data,
+                    })
+                }).catch(error => {
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while and check your internet connection.");
+                });
+            }
+            catch(err){
+                messageToAll("Firebase is not responding at the moment. Please wait for a while.");
+            }
+            
+
+            try {
+                fetch("https://qrsence-default-rtdb.firebaseio.com/accounts/teachers.json").then(x => x.json()).then(result =>{
+                    totalTeachers.textContent = Object.keys(result).length;
+                    var keys = Object.keys(result);
+                    var departments = {
+                        "cs":0,
+                        "ed":0,
+                        "hm":0
+                    }; 
+                    for(const i of keys){
+                        if(String(result[i]["department"]) == "College of Computing Studies"){
+                            departments["cs"]+=1;
+                        }
+                        else if(String(result[i]["department"]) == "College of Education"){
+                            departments["ed"]+=1;
+                        }
+                        else if(String(result[i]["department"])== "College of Hospitality Management"){
+                            departments["hm"]+=1;
+                        }
+                    }
+                    const data = {
+                        labels: [
+                            'Hospitality Management',
+                            'Education',
+                            'Computer Science'
+                        ],
+                        datasets: [{
+                            label: 'Teachers',
+                            data: [departments["hm"], departments["ed"],departments["cs"]],
+                            backgroundColor: [
+                            'rgb(255, 99, 132)',
+                            'rgb(54, 162, 235)',
+                            'rgb(255, 205, 86)'
+                            ],
+                            hoverOffset: 4
+                        }]
+                    };
+                    new Chart(ratioTeachers,{
+                        type: 'doughnut',
+                        data: data,
+                    });
+                }).catch(error => {
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while and check your internet connection.");
+                });
+            }
+            catch(err){
+                messageToAll("Firebase is not responding at the moment. Please wait for a while.");
+            }
+            
+        }
+
+        function latesPerSubject(){
+            fetch("https://qrsence-default-rtdb.firebaseio.com/classes.json").then(x => x.json()).then(result => {
+                var classkey = Object.keys(result);
+                totalClasses.textContent = classkey.length;
+                fetch("https://qrsence-default-rtdb.firebaseio.com/classrooms.json").then(r => r.json()).then(classrooms => {
+                    var allsubject = [];
+                    var subjectlates = {};
+                    var classroomkey = Object.keys(classrooms);
+                    totalClassrooms.textContent = classroomkey.length;
+                    var allLates = 0;
+                    for(const e of classroomkey){
+                        allsubject.push(classrooms[e]["subject"]);
+                    }
+                    for(const subs of allsubject){
+                        subjectlates[subs] = 0;
+                    }
+                    for(const e of classkey){
+                        var lates = Object.keys(result[e]["lates"]).length - 1;
+                        allLates += lates;
+                        totalLates.textContent = allLates;
+                        for(const h of classroomkey){
+                            if(result[e]["classroom_id"] == h){
+                                subjectlates[classrooms[h]["subject"]] += lates;
+                            }
+                            
+                        }
+                    }
+                    new Chart(latesPerSubs, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(subjectlates),
+                        datasets: [{
+                        label: 'Lates per subject',
+                        data: Object.values(subjectlates),
+                        borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                        }
+                    }
+                    });
+                }).catch(error => {
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while and check your internet connection.");
+                });
+            }).catch(error => {
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while and check your internet connection.");
+                });
+        }
+
+        function latesByHour(){
+            fetch("https://qrsence-default-rtdb.firebaseio.com/classes.json").then(x => x.json()).then(result => {
+                var classkey = Object.keys(result);
+                fetch("https://qrsence-default-rtdb.firebaseio.com/classrooms.json").then(r => r.json()).then(classrooms => {
+                    var allsubject = [];
+                    var subjectlates = {};
+                    var classroomkey = Object.keys(classrooms);
+
+                    for(const e of classroomkey){
+                        allsubject.push(classrooms[e]["verification"]["start"]);
+                    }
+                    for(const subs of allsubject){  
+                        subjectlates[subs] = 0;
+                    }
+                    for(const e of classkey){
+                        var lates = Object.keys(result[e]["lates"]).length - 1;
+                        for(const h of classroomkey){
+                            if(result[e]["classroom_id"] == h){
+                                subjectlates[classrooms[h]["verification"]["start"]] += lates;
+                            }
+                            
+                        }
+                    }
+                    new Chart(latesByH, {
+                    type: 'line',
+                    data: {
+                        labels: Object.keys(subjectlates),
+                        datasets: [{
+                        label: 'Lates By Starting Hour',
+                        data: Object.values(subjectlates),
+                        borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                        }
+                    }
+                    });
+                }).catch(error => {
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while and check your internet connection.");
+                });
+            }).catch(error => {
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while and check your internet connection.");
+                });
+        }
+
+
+        function absentsPerSubject(){
+            fetch("https://qrsence-default-rtdb.firebaseio.com/classes.json").then(x => x.json()).then(result => {
+                var classkey = Object.keys(result);
+                fetch("https://qrsence-default-rtdb.firebaseio.com/classrooms.json").then(r => r.json()).then(classrooms => {
+                    var allsubject = [];
+                    var subjectlates = {};
+                    var classroomkey = Object.keys(classrooms);
+                    var allLates = 0;
+                    for(const e of classroomkey){
+                        allsubject.push(classrooms[e]["subject"]);
+                    }
+                    for(const subs of allsubject){
+                        subjectlates[subs] = 0;
+                    }
+                    for(const e of classkey){
+                        var lates = Object.keys(result[e]["absents"]).length - 1;
+                        allLates += lates;
+                        totalAbsences.textContent = allLates;
+                        for(const h of classroomkey){
+                            if(result[e]["classroom_id"] == h){
+                                subjectlates[classrooms[h]["subject"]] += lates;
+                            }
+                            
+                        }
+                    }
+                    new Chart(absentsPerSubs, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(subjectlates),
+                        datasets: [{
+                        label: 'Absences per subject',
+                        data: Object.values(subjectlates),
+                        borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                        }
+                    }
+                    });
+                }).catch(error => {
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while and check your internet connection.");
+                });
+            }).catch(error => {
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while and check your internet connection.");
+                });
+        }
+
+        function absentsByHour(){
+            fetch("https://qrsence-default-rtdb.firebaseio.com/classes.json").then(x => x.json()).then(result => {
+                var classkey = Object.keys(result);
+                fetch("https://qrsence-default-rtdb.firebaseio.com/classrooms.json").then(r => r.json()).then(classrooms => {
+                    var allsubject = [];
+                    var subjectlates = {};
+                    var classroomkey = Object.keys(classrooms);
+
+                    for(const e of classroomkey){
+                        allsubject.push(classrooms[e]["verification"]["start"]);
+                    }
+                    for(const subs of allsubject){  
+                        subjectlates[subs] = 0;
+                    }
+                    for(const e of classkey){
+                        var lates = Object.keys(result[e]["absents"]).length - 1;
+                        for(const h of classroomkey){
+                            if(result[e]["classroom_id"] == h){
+                                subjectlates[classrooms[h]["verification"]["start"]] += lates;
+                            }
+                            
+                        }
+                    }
+                    new Chart(absentsByH, {
+                    type: 'line',
+                    data: {
+                        labels: Object.keys(subjectlates),
+                        datasets: [{
+                        label: 'Absences By Starting Hour',
+                        data: Object.values(subjectlates),
+                        borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                        }
+                    }
+                    });
+                }).catch(error => {
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while and check your internet connection.");
+                });
+            }).catch(error => {
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while and check your internet connection.");
+                });
+        }
+        
+
+        function presentsPerSubject(){
+            fetch("https://qrsence-default-rtdb.firebaseio.com/classes.json").then(x => x.json()).then(result => {
+                var classkey = Object.keys(result);
+                fetch("https://qrsence-default-rtdb.firebaseio.com/classrooms.json").then(r => r.json()).then(classrooms => {
+                    var allsubject = [];
+                    var subjectlates = {};
+                    var classroomkey = Object.keys(classrooms);
+                    var allLates = 0;
+                    for(const e of classroomkey){
+                        allsubject.push(classrooms[e]["subject"]);
+                    }
+                    for(const subs of allsubject){
+                        subjectlates[subs] = 0;
+                    }
+                    for(const e of classkey){
+                        var lates = Object.keys(result[e]["presents"]).length - 1;
+                        allLates += lates;
+                        totalPresences.textContent = allLates;
+                        for(const h of classroomkey){
+                            if(result[e]["classroom_id"] == h){
+                                subjectlates[classrooms[h]["subject"]] += lates;
+                            }
+                            
+                        }
+                    }
+                    new Chart(presentsPerSubs, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(subjectlates),
+                        datasets: [{
+                        label: 'Presences per subject',
+                        data: Object.values(subjectlates),
+                        borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                        }
+                    }
+                    });
+                }).catch(error => {
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while and check your internet connection.");
+                });
+            }).catch(error => {
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while and check your internet connection.");
+                });
+        }
+
+        function presentsByHour(){
+            fetch("https://qrsence-default-rtdb.firebaseio.com/classes.json").then(x => x.json()).then(result => {
+                var classkey = Object.keys(result);
+                fetch("https://qrsence-default-rtdb.firebaseio.com/classrooms.json").then(r => r.json()).then(classrooms => {
+                    var allsubject = [];
+                    var subjectlates = {};
+                    var classroomkey = Object.keys(classrooms);
+
+                    for(const e of classroomkey){
+                        allsubject.push(classrooms[e]["verification"]["start"]);
+                    }
+                    for(const subs of allsubject){  
+                        subjectlates[subs] = 0;
+                    }
+                    for(const e of classkey){
+                        var lates = Object.keys(result[e]["presents"]).length - 1;
+                        for(const h of classroomkey){
+                            if(result[e]["classroom_id"] == h){
+                                subjectlates[classrooms[h]["verification"]["start"]] += lates;
+                            }
+                            
+                        }
+                    }
+                    new Chart(presentsByH, {
+                    type: 'line',
+                    data: {
+                        labels: Object.keys(subjectlates),
+                        datasets: [{
+                        label: 'Presences By Starting Hour',
+                        data: Object.values(subjectlates),
+                        borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                        }
+                    }
+                    });
+                }).catch(error => {
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while and check your internet connection.");
+                });
+            }).catch(error => {
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while and check your internet connection.");
+                });
+        }
+    </script>
+</body>
+{%endblock%}

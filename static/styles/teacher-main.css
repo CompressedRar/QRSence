@@ -1,0 +1,657 @@
+body {
+    font-family: 'Nunito';
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    align-content: center;
+    overflow-y: scroll;
+    background-color: #00101c;
+    background-image: url("/static/images/bg.jpg");
+    background-position: center;
+    background-size: cover;
+    background-blend-mode: overlay;
+    color: white;
+}
+.profile-page {
+    display: flex;
+    width: 90%;
+    flex-direction: row;
+    background-color: white;
+    justify-content: space-evenly;
+    align-items: center;
+    padding: 50px;
+    border-radius: 10px;
+    
+}
+.personal {
+    color: rgb(83, 83, 83);
+}
+.info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-evenly;
+}
+
+#name {
+    margin-bottom: 0px;
+    font-size: 2.3rem;
+    font-weight: 400;
+}
+#address {
+    margin-bottom: 20px;
+}
+.filler {
+    background-image: url("/static/images/shapes.png");
+    background-color: #000e19;
+    background-position: center;
+    background-size: cover;
+    background-blend-mode: overlay;
+    height: 30vh;
+    width: 100vw;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: last baseline;
+    border-style: solid;
+    border-width: 2px;
+    border-color: rgb(32,32,32);
+}
+.stats {
+    display: flex;
+    flex-direction: row;
+    height: 100px;
+    width: 200px;
+    justify-content: space-evenly;
+    align-items: center;
+}
+
+.stat {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 40%;
+    height: 100%;
+    font-size: 1rem;
+}
+
+.nums {
+    font-size: 2rem;
+}
+
+.profile-picture {
+    background-position: center;
+    background-size: cover;
+    border-radius: 50%;
+    width: 100px;
+    border-style: solid;
+    height: 100px;
+}
+
+.events {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    flex-direction: column;
+    width: 600px;
+    height: 50px;
+}
+
+.event {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    background-color: white;
+    box-shadow: 0px 2px 8px rgb(227, 227, 227);
+    width: 500px;
+    padding: 20px;
+}
+
+
+.filler label {
+    
+    font-size: 3rem;
+    font-family: 'Nunito';
+}
+.std_info {
+    display: flex;
+    flex-direction: column;
+}
+.title {
+    gap: 20px;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+}
+
+.time {
+    font-size: 0.8rem;
+}
+.heads {
+    gap: 20px;
+    color: white;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+}
+.all-students {
+    margin: 10px;
+}
+
+.std-contain {
+    border-collapse: collapse;
+    border:none;
+    margin: 20px;
+    width: 80%;
+    margin-bottom: 15%;
+}
+
+.std-contain td {
+    border-style: none;
+}
+.student {
+    height: 40px;
+    width: 900px;
+    background-color: white;
+    color: rgb(115, 115, 115);
+    text-align: center;
+    padding: 10px;
+    border-radius: 5px;
+}
+
+.student-name {
+    color:black;
+}
+.student .profile-pic {
+    background-image: url("https://storage.googleapis.com/qrsence.appspot.com/2022-1212.png");
+}
+
+.hehe {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 10px;
+    gap: 10px;
+}
+
+.add-class {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: row;
+    text-align: center;
+    font-size: 1rem;
+    padding: 20px;
+    transition-duration: 0.5s;
+    background-color: rgb(255, 182, 26);
+    color: black;
+    border-radius: 5px;
+    font-weight: 500;
+    margin: 10px;
+}
+.add-class:hover {
+    background-color: black;
+    color: rgb(255, 185, 35);
+    border-color: rgb(255, 185, 35);
+    border-style: solid;
+    border-width: 1px;
+}
+.add-class label {
+    font-size: 1rem;
+    opacity: 1;
+}
+
+
+.insert-code {
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(12, 12, 12, 0.8);
+    position: fixed;
+    top: 0%;
+    left: 0%;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+
+.insert-code span {
+    color: white;
+    z-index: 10;
+    position: relative;
+    bottom: 28%;
+    left: 45%;
+    scale: 4;
+}
+.enter-classroom {
+    padding: 40px;
+    border-radius: 5px;
+    background-color: black;
+    color: white;
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    align-items: first baseline;
+    gap: 20px;
+    font-size: 1.1rem;
+    scale: 1.4;
+    font-family: 'Nunito';
+}
+
+.enter-classroom input[type="text"] {
+    padding: 10px;
+    background-color: rgb(16, 16, 16);
+    border-style: solid;
+    border-color: white;
+    border-radius: 5px;
+    border-width: 1px;
+    width: 90%;
+    color:white;
+    align-self: center;
+}
+
+.enter-classroom input[type="submit"] {
+    padding: 10px;
+    font-family: 'Nunito';
+    border-radius: 5px;
+    align-self: center;
+
+    color: black;
+    background-color: rgb(255, 185, 35);
+    border-style: none;
+    width: 100%;
+}
+
+@keyframes popup {
+    0% {
+        bottom: -15%;
+    }
+    20%, 75% {
+        bottom: 5%;
+    }
+    100% {
+        bottom: -15%;
+    }
+}
+.register {
+    z-index: 10;
+    animation: popup 8s;
+    position: fixed;
+    bottom: -15%;
+    left: 5%;
+    padding: 20px;
+    font-size: 1rem;
+    background-color:rgb(255, 185, 35);
+    border-radius: 5px;
+    color: black;
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+
+.scanner {
+    width: 100vw;
+    height: 100vh;
+    position: fixed;
+    background-color: rgba(16, 16, 16, 0.7);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    left: 0;
+    top: 0;
+}
+
+#scan {
+    color: white;
+    display: block;
+    background-color: rgb(0, 0, 0,0.8);
+    width: 50%; 
+}
+
+#qr-close {
+    position: relative;
+    color: white;
+    scale: 3;
+    bottom: 3%;
+    left: 30%;
+}
+.classroom{
+    display: flex;
+    flex-direction: column;
+    align-items: first baseline;
+    justify-content: flex-start;
+    padding: 30px;
+    width: 90%;
+    gap: 20px;
+}
+
+.classroom-container {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    width: 100%;
+}
+.class {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: first baseline;
+    width: 200px;
+    height: 180px;
+    padding: 20px;
+    border-radius: 10px;
+    color: black;
+    background-color: rgb(255, 182, 26);
+}
+
+.class .name {
+    font-size: 1.4rem;
+    font-weight: 600;
+}
+
+.class .total {
+    font-size: 0.9rem;
+}
+#subs option {
+    background-color: white;
+    color: black;
+}
+#classopen {
+    margin-top: 5px;
+    border-style: none;
+    border-radius: 5px;
+    background-color: black;
+    color: rgb(255, 185, 35);
+    height: 40px;
+    width: 100%;
+    font-family: 'Nunito';
+    justify-self: flex-end;
+}
+.mgainfo {
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+}
+.generator-contain {
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(12,12,12,0.8);
+    top:0%;
+    left: 0%;
+    position: fixed;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    
+}
+.generator-contain {
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(12,12,12,0.8);
+    top:0%;
+    left: 0%;
+    position: fixed;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+
+}
+.enter-classroom {
+    padding: 40px;
+    border-radius: 5px;
+    background-color: black;
+    color: white;
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    align-items: first baseline;
+    gap: 20px;
+    font-size: 1.1rem;
+    scale: 1.4;
+    font-family: 'Nunito';
+}
+
+.enter-classroom input[type="text"],.enter-classroom input[type="password"] {
+    padding: 10px;
+    background-color: rgb(16, 16, 16);
+    border-style: solid;
+    border-color: white;
+    border-radius: 5px;
+    border-width: 1px;
+    width: 90%;
+    color:white;
+    align-self: center;
+}
+
+.enter-classroom input[type="submit"] {
+    padding: 10px;
+    font-family: 'Nunito';
+    border-radius: 5px;
+    align-self: center;
+
+    color: black;
+    background-color: rgb(255, 185, 35);
+    border-style: none;
+    width: 100%;
+}
+
+.pair{
+    width: 100%;
+}
+@keyframes rotate {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+#loading {
+    font-size: 5vw;
+    position: fixed;
+    left: 45vw;
+    animation: rotate 1.5s;
+    animation-iteration-count: infinite;
+}
+.open-classroom {
+    z-index: 10;
+    display: none;
+    width: 100vw;
+    height: 100vh;
+    position: fixed;
+    top: 0%;
+    left: 0%;
+    background-color: rgba(12, 12, 12, 0.8);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+.open-classroom iframe {
+    width: 80%;
+    height: 85%;
+}
+#mismong-qr {
+    width: 500px;
+    height: 500px;
+    border-radius: 10px;
+}
+.add-session-container {
+    display: none;
+    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 8;
+    background-color: rgba(12, 12, 12, 0.8);
+}
+
+
+.session-details {
+    background-color: #011b2f;
+    width: 40%;
+    height: 85%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-left: 2.5%;
+    padding-right: 2.5%;
+    border-color: #243c4f;
+    border-width: 2px;
+    border-style: solid;
+    border-radius: 5px;
+}
+
+.title-label {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.target-time {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.time-range {
+    display: flex;
+    justify-content: center;
+    align-items: first baseline;
+    flex-direction: column;
+}
+
+.time-range input[type="time"]{
+    height: 40px;
+    font-family: 'Outfit';
+    text-align: center;
+    font-size: 1rem;
+    border-style: solid;
+    border-radius: 5px;
+    width: 500px;
+    border-width: 1px; border-color:black;
+}
+.all-time {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
+}
+
+.session-description {
+    width: 90%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+.session-header {
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+}
+.session-description input{
+    font-family: 'Outfit';
+    font-weight: 400;
+    font-size: 1rem;
+    width: 500px;
+    height: 40px;
+    padding-left: 10px;
+    border-style: none;
+    border-radius: 5px;
+    border-width: 1px;
+    background-color: #000e19; 
+    color: white;
+    
+}
+
+
+.session-description select {
+    background-color: #000e19; 
+    color: white;
+    font-family: 'Outfit';
+    font-weight: 400;
+    font-size: 1rem;
+    padding: 10px;
+    text-align: center;
+    width: 513px;
+    height: 40px;
+    border-style: solid;
+    border-radius: 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border-width: 1px; border-color:black;
+}
+
+.material-symbols-outlined {
+    z-index: 0;
+}
+.start, .confirm{
+    margin-top: 10px;
+    width: 90%;
+    height: 45px;
+    border-style: none;
+    border-radius: 5px;
+    color: black;
+    font-family: "Outfit";
+    font-size: 1rem;
+    background-color:  rgb(255, 185, 35);
+    border-width: 1px; border-color:black;
+}
+
+#close, #close-update{
+    z-index: 10;
+    position: relative;
+    left: 45%;
+    bottom: 5%;
+    color: white;
+    font-size: 3.7rem;
+}
+
+.copyIcon {
+    transition-duration: 0.5s;
+    border-radius: 2px;
+}
+
+.copyIcon:hover {
+    background-color: #000e19;
+    color: white;
+}
+
+
+#update-page {
+    width: 85%;
+    height: 85%;
+}
+
+#close-update {
+    color: white;
+    scale: 1;
+    position: relative;
+    left: 45%;
+    bottom: 2%;
+}

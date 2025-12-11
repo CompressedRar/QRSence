@@ -1,0 +1,95 @@
+body {
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+    align-items: center;
+    background-color: #fcfcfc;
+    font-family: 'Outfit';
+    margin: 0;  
+    overflow-y: auto;
+    background-color: rgb(247, 247, 247);
+    background-image: url("/static/images/shapes.png");
+    background-position: center;
+    background-size: cover;
+    background-blend-mode: hard-light;
+}
+
+::-webkit-scrollbar {
+    width: 0px;
+    display: none;
+}
+.the-content {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: row;
+}
+.nav-bar {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background-color: black;
+    color: white;
+    justify-content: flex-start;
+    justify-self: flex-start;
+    align-items: center;
+    width: 15%;
+}
+
+.links {
+
+    height: 7vh;
+    width: 90%;
+    display: flex;
+    flex-direction: row;
+    justify-content: start;
+    padding-left: 10%;
+    gap: 5%;
+    font-weight: 300;
+    align-items: center;
+    transition-duration: 0.5s;
+    text-decoration: none;
+    color: rgb(184, 184, 184);
+}
+
+.links:hover{
+    background-color: rgb(35, 35, 35);
+    color: white;
+    font-weight: 100;
+}
+.main-content {
+    width: 85%;
+    height: 100vh;
+    overflow-y: auto;
+}
+table {
+    border-collapse: collapse;
+}
+
+
+.n{
+    color: rgb(38, 139, 255);
+}
+.c {
+    color: rgb(255, 185, 35);  
+}
+
+
+.top-bar {
+    width: 100%;
+    background-color: black;
+    color: white;
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    font-family: 'Outfit';
+    text-align: center;
+    font-size: 2.4rem;
+    font-weight: 600;
+    height: 8vh;
+}
+
+.top-bar label {
+    font-size: 2rem;
+}

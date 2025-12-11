@@ -1,0 +1,254 @@
+{% extends "navigation.html" %}
+
+{% block content%}
+<head>
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='styles/sessions.css') }}">
+</head>
+<body>
+    <div class="sessions-container">
+        <div class="generator-contain" style="display: flex;">
+            <form action = "/students/admin/update" method="post" class="enter-classroom" onsubmit="event.preventDefault(); validateMuna(this);" style="scale: 0.9;">
+                <label style="font-size: 2rem;">Login Information</label>
+                <div class="pair" style="display: none;">
+                    <label>
+                        Student Number
+                    </label>
+                    <input type = "tel" placeholder="Eg. XXXXXXXX" name = "id" required pattern="[0-9]{4}-[0-9]{4}" readonly hidden>
+                    <input type = "email" placeholder="Eg. johndoe@gmail.com" pattern="[a-z0-9._%+\-]+@gmail.com" name = "oldusername" placeholder="Eg. johndoe" readonly>
+                </div>
+                <div class="pair">
+                    <label>
+                        Email Address
+                    </label>
+                    <input type = "email" placeholder="Eg. johndoe@gmail.com" pattern="[a-z0-9._%+\-]+@gmail.com" name = "username" placeholder="Eg. johndoe" readonly required>
+                </div>
+                <div class="pair" >
+                    <label>
+                        Password 
+                    </label>
+                    <input type="password" minlength="8" id = "oldpass" required name = "oldpass" readonly placeholder="Minimum of 8 characters">
+                    
+                <div style="display: row;gap: 5px;margin-top: 10px;">
+                    <input type = "checkbox" value="Show Password" style="border-style: none;scale: 1.3;margin: 5px;" id = "see"><label for ="see">Show Password</label>
+                </div>
+                </div>
+                <div class="changpass" style="gap: 10px; display: none; width: 95%;">
+                    <div class="pair">
+                        <label>
+                            New Password
+                        </label>
+                        <input type="password" minlength="8" id = "newpass" placeholder="Minimum of 8 characters">
+                    </div>
+                    <div class="pair">
+                        <label>
+                            Confirm Password 
+                        </label>
+                        <input type="password" minlength="8" id = "conpass" placeholder="Minimum of 8 characters">
+                    </div>
+                </div>
+    
+                <div class="pair" style="display: flex;flex-direction: column;gap: 10px; width: 95%;">
+                    
+                    <input type="submit" name = "pass" value = "Change Details" id = "update-button">
+                    <label id = "open-update" style="width: 100%; border-style:solid ;border-width: 1px; border-color: orange;height: 40px;text-align: center;align-content: center;border-radius: 5px;color:orange;">
+                        Cancel
+                    </label>
+                </div>
+                
+                
+            </form>
+
+
+        </div>
+        <div class="select-dept" >
+            <h1>Students</h1>
+            <input class="departments" type="text" placeholder="Search students here..." id="search-student">
+        </div>
+        <div class="add-session" style="display: none;">
+            <button><a href = "/register" style="text-decoration: none; color: white;">+ Add Student</a></button>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>
+                        Student ID
+                    </th>
+                    <th>
+                        Full Name
+                    </th>
+                    <th>
+                        Year & Section
+                    </th>                
+                    <th>
+                        Phone Number
+                    </th>
+                    <th>
+                        Sex
+                    </th>
+                    <th>
+                        Birthday (yyyy-mm-dd)
+                    </th>
+                    <th id="opts">
+                        Actions
+                    </th>
+                </tr>
+            </thead>
+            <tbody id = "students">
+
+            </tbody>
+        </table>
+        
+    </div>
+    
+    {% with messages = get_flashed_messages(with_categories = true)%}
+                            {% if messages%}
+                                {% for category, message in messages%}
+                                    {%if category == "students"%}
+                                        <p class="register">{{message}}</p>
+                                    {%endif%}
+                                {%endfor%}
+                            {%endif%}
+                        {%endwith%}
+    <script>
+        var student_container = document.getElementById("students");
+        var searchBar = document.getElementById("search-student");
+
+
+        function messageToAll(message){
+            var confirmPrompt = document.createElement("p");
+            confirmPrompt.setAttribute("class","register");
+            confirmPrompt.textContent = message;
+            document.body.append(confirmPrompt);
+        }
+        searchBar.addEventListener("input",()=>{
+            try{
+                [...student_container.children].forEach(element => {
+                    element.style.display = "none";
+                });
+                
+                [...student_container.children].forEach(elements => {
+
+                    [...elements.children].forEach(element => {
+                        if(String(element.textContent).startsWith(searchBar.value)){
+                            elements.style.display = "table-row";
+                            return;
+                        }
+                    });
+                });
+            }
+            catch {
+                messageToAll("A problem occured while searching students.");
+            }
+        });
+        function reloadContent(){
+            try {
+                fetch("https://qrsence-default-rtdb.firebaseio.com/accounts/users.json").then(x=> x.json()).then(result => addStudents(result)).catch(error => {
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while and check your internet connection.");
+                });
+            }
+            catch {
+                messageToAll("Unable to load students right now. Please check your internet connection.");
+            }
+        }
+        reloadContent();
+//<td>${data[i]["login_details"]["username"][0]}*******${data[i]["login_details"]["username"].charAt(data[i]["login_details"]["username"].length - 1)}</td>
+//<td>${data[i]["login_details"]["password"][0]}*******${data[i]["login_details"]["password"].charAt(data[i]["login_details"]["password"].length - 1)}</td>
+        function addStudents(data){
+            
+            var keys = Object.keys(data);
+            for(const i of keys){
+                console.log(data[i]);
+                var newStudent = document.createElement("tr");
+                newStudent.innerHTML = `<td>${i}</td>
+                <td>${data[i]["fullName"]}</td>
+                <td>${data[i]["year_section"]}</td>
+                <td>${data[i]["personal_details"]["email"]}</td>
+                <td>${data[i]["personal_details"]["sex"]}</td>
+                <td>${data[i]["personal_details"]["age"]}</td>
+                <td class="options">
+                       <label class = "time" onclick="openUpdate('${i}', '${data[i]["login_details"]["username"]}','${data[i]["login_details"]["password"]}')">Edit</label>
+                       <input type = "submit" onclick="denied('${i}',this)" class = "time" value = "Remove" style = "border-style:none;height:40px;">                       
+                    </td>
+                `;
+                student_container.append(newStudent);
+            }
+        }
+
+        
+        var closeUpdate = document.getElementById("open-update");
+        var updateButton = document.getElementById("update-button");
+        var update_container = document.getElementsByClassName("generator-contain")[0];
+        update_container.style.display = 'none';
+        function openUpdate(id, username, password){
+            console.log();
+            update_container.children[0].username.value = username;
+            update_container.children[0].oldusername.value = username;
+            update_container.children[0].oldpass.value = password;
+            update_container.children[0].id.value = id;
+            update_container.style.display = "flex";
+        }
+        update_container.style.display = "none";
+        closeUpdate.addEventListener("click",()=>{
+            update_container.children[0].username.setAttribute("readonly", "true");
+            update_container.children[0].oldpass.setAttribute("readonly", "true");
+            update_container.children[0].id.setAttribute("readonly", "true");
+            isUpdate = false;
+            updateButton.value = "Change Details";
+            update_container.style.display = "none";
+        });
+
+        async function denied(id,element){
+            try {
+            
+                if (confirm("Do you want to remove this student?")){
+                    console.log("hehe");
+                    const headers = new Headers();            
+                    headers.append("Content-Type","application/json");
+                    const response = await fetch(`http://127.0.0.1:5000/students/delete/${id}`,{
+                        method:"POST"
+                    }).catch(error => {
+                    messageToAll("The server is not responding at the moment. Please wait for a while and check your internet connection.");
+                });
+                    reloadContent();
+                    location.reload();
+                }
+            }
+            catch {
+                messageToAll("The request can't be processed right now. Please reload the page.");
+            }
+        }
+        var isUpdate = false;
+        var canSee = false
+
+        document.getElementById("see").addEventListener("input",()=>{
+            if (canSee){
+                update_container.children[0].oldpass.setAttribute("type", "password");
+                canSee = false;
+            }
+            else {
+                update_container.children[0].oldpass.setAttribute("type", "text");
+                canSee = true;
+            }
+        });
+        updateButton.addEventListener("click", ()=>{
+            update_container.children[0].username.removeAttribute("readonly");
+            update_container.children[0].oldpass.removeAttribute("readonly");
+            update_container.children[0].id.removeAttribute("readonly");
+            updateButton.value = "Save Changes";
+            
+        });
+
+        function validateMuna(element){     
+            if(isUpdate){
+                if (confirm("Do you want to apply changes?")){
+                    element.submit();
+                }                  
+            }   
+            else {
+                isUpdate = true;
+            }
+        }
+
+    </script>
+</body>
+{%endblock%}

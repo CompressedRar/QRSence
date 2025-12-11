@@ -1,0 +1,308 @@
+{% extends "navigation.html" %}
+
+{% block content%}
+<head>
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='styles/sessions.css') }}">
+</head>
+<body>
+    <div class="sessions-container">
+        <div class="add-session-container" id = "update">
+            <span class="material-symbols-outlined" id = "close-update">
+                close
+            </span>
+            <form class="session-details" action="/classroom/update/" method="post" id ="update-form">
+                <div class="session-description">
+                    <label style="font-size: 3rem;">Class Details</label>
+                    <div class="session-header">
+                        <label class="title-label">Class Name</label>
+                        <input type="text" placeholder="Class Name..." readonly name = "classname">
+                    </div>
+                    <div class="session-header">
+                        <label class="title-label">Department</label>
+                        <input value="department" readonly name = "classdepartment">
+                    </div>
+                    <div class="session-header">
+                        <label class="title-label">Subject</label>
+                        <input value="subject" readonly name = "classsubject">
+                    </div>
+                    <input name = "id" readonly hidden>
+                    <div class="all-time">
+                        <div class="time-range">
+                            <label class="title-label">Time Start</label><label>(Classes may start at 7:00AM to 4:00PM)</label>
+                            <input type="time" name="start" min = "7:00" max = "16:00" required> 
+                        </div>
+                        <div class="session-header">
+                            <label class="title-label">Class Duration</label>
+                            <select name = "duration">
+                                <option value="3">3</option>
+                                <option value="5">5</option>
+                            </select>
+                        </div>   
+                        <div class="session-header">
+                            <label class="title-label">Class Late Time</label>
+                            <input type="number" name = "late_time" placeholder="Enter minutes...." required min="0" max="30">
+                        </div>                          
+                    </div>
+                </div>
+                <input type="text" hidden value="admin" name = "teacher">
+                <input type="submit" value="Update CLassroom" class="confirm">
+            </form>
+        </div>
+        
+
+        <div class="add-session-container" id = "add">
+            <span class="material-symbols-outlined" id = "close">
+                close
+            </span>
+            <form class="session-details" action="/classroom/add" method="post">
+                <div class="session-description">
+                    <label style="font-size: 3rem;">Class Details</label>
+                    <div class="session-header">
+                        <label class="title-label">Class Name</label>
+                        <input type="text" name = "name" placeholder="Enter Class Name..." required>
+                    </div>
+                    <div class="session-header">
+                        <label class="title-label">Subject</label>
+                        <input type = "text" name = "subject" value = "" placeholder="Eg. Programming Languages" required> 
+                    </div>
+                    <div class="target-subject">
+                        <label class="title-label">Department</label>
+                        <select name ="department" required style="font-size: 0.9rem;">
+                            <option value="College of Computing Studies">College of Computing Studies</option>
+                            <option value="College of Education">College of Education</option>
+                            <option value="College of Hospitality Management">College of Hospitality Management</option>
+                        </select>
+                    </div>
+                    <div class="all-time">
+                        <div class="time-range">
+                            <label class="title-label">Time Start</label><label>(Classes may start at 7:00AM to 4:00PM)</label>
+                            <input type="time" name="start" min = "7:00" max = "16:00" required> 
+                        </div>
+                        <div class="session-header">
+                            <label class="title-label">Class Duration</label>
+                            <select name = "duration">
+                                <option value="3">3</option>
+                                <option value="5">5</option>
+                            </select>
+                        </div>   
+                        <div class="session-header">
+                            <label class="title-label">Class Late Time</label>
+                            <input type="number" name = "late_time" placeholder="Enter minutes...." required min="0" max="30">
+                        </div>                          
+                    </div>
+                </div>
+                <input type="text" hidden value="admin" name = "teacher">
+                <input type="submit" value="Add Classroom" class="start">
+            </form>
+        </div>
+        <div class="select-dept">
+            <h1>Classrooms</h1>
+            
+        </div>
+        
+        <div class="add-session" style="display: none;">
+            <button id ="open" hidden>+ Add Classroom</button>
+        </div>
+        <table>
+            <tr>
+                <th>
+                    Class Name
+                </th>
+                <th>
+                    Teacher
+                </th>
+                <th>
+                    Department
+                </th>
+                <th>
+                    Subject
+                </th>
+                <th>
+                    Time Schedule
+                </th>
+                <th>
+                    Class Code
+                </th>
+            </tr>
+            <tbody id ="all_sessions">
+                
+            </tbody>
+
+        </table>
+        
+    </div>
+    {% with messages = get_flashed_messages(with_categories = true)%}
+                            {% if messages%}
+                                {% for category, message in messages%}
+                                    {%if category == "classroom"%}
+                                        <p class="register">{{message}}</p>
+                                    {%endif%}
+                                {%endfor%}
+                            {%endif%}
+                        {%endwith%}
+    <script>
+        var openButton = document.getElementById("open");
+        var closeButton = document.getElementById("close");
+        var addContainer = document.getElementById("add");
+        var sessiontable = document.getElementById("all_sessions");
+        var session_url = {{url_for("sessions.get_all_sessions") | tojson}}
+        var updateContainer = document.getElementById("update");
+        var updateButton = document.getElementById("close-update");
+        var updateForm = document.getElementById("update-form");
+        
+
+        openButton.addEventListener("click", ()=>{
+            addContainer.style.display = "flex";
+        });
+        closeButton.addEventListener("click", ()=>{
+            addContainer.style.display = "none";
+        });
+
+        function messageToAll(message){
+            var confirmPrompt = document.createElement("p");
+            confirmPrompt.setAttribute("class","register");
+            confirmPrompt.textContent = message;
+            document.body.append(confirmPrompt);
+        }
+
+        reloadContent();
+        function reloadContent(){
+            try {
+                fetch("https://qrsence-default-rtdb.firebaseio.com/classrooms.json").then(x=>x.json()).then(data => processData(data)).catch(error => {
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while and check your internet connection.");
+                }); 
+            }
+            catch {
+                messageToAll("The classrooms are not available right now. Please check your internet connection");
+            }
+        }
+
+        function processData(data){
+            sessiontable.innerHTML = "";
+            console.log(data);
+            var keys = Object.keys(data);
+            console.log(sessiontable);
+            
+            for(const i of keys){
+                var timeRaw = parseInt(data[i]["verification"]["start"][0] + data[i]["verification"]["start"][1]);
+                var minutes = parseInt(data[i]["verification"]["start"][3] + data[i]["verification"]["start"][4]);
+                
+                var covertedTime = "";
+                var convertedEndTime = ""
+                var modulusTime = timeRaw % 12;
+                if (timeRaw <= 11){
+                    convertedTime =  `${ modulusTime == 0? "12:"+minutes+"AM" : (modulusTime <=9? "0"+String(modulusTime): modulusTime) + ":" + (minutes <=9? "0"+String(minutes): minutes)+"AM"}`;
+                }
+                else {
+                    convertedTime =  `${modulusTime == 0? "12:"+minutes+"PM" : (modulusTime <=9? "0"+String(modulusTime): modulusTime) + ":" + (minutes <=9? "0"+String(minutes): minutes)+"PM"}`;
+                }
+                var endTimeRaw = (timeRaw + parseInt(data[i]["verification"]["duration"]));
+                var modulusEndTime = endTimeRaw % 12;
+
+                if (endTimeRaw <= 11){
+                    convertedEndTime =  `${ modulusEndTime == 0? "12:"+minutes+(minutes <=9? "0"+String(minutes): minutes)+"AM" : (modulusEndTime <=9? "0"+String(modulusEndTime): modulusEndTime) + ":" + (minutes <=9? "0"+String(minutes): minutes)+"AM"}`;
+                }
+                else {
+                    convertedEndTime =  `${modulusEndTime == 0? "12:"+minutes+(minutes <=9? "0"+String(minutes): minutes)+"PM" : (modulusEndTime <=9? "0"+String(modulusEndTime): modulusEndTime) + ":" + (minutes <=9? "0"+String(minutes): minutes)+"PM"}`;
+                }
+
+                var enwrow = document.createElement("tr");
+                if (data[i]["verification"]["verified"]){
+                    enwrow.innerHTML = `
+                    <td onclick="openClassroom('${i}')">${data[i]["name"]}</td>
+                    <td onclick="openClassroom('${i}')">${data[i]["teacher"]}</td>
+                    <td onclick="openClassroom('${i}')">${data[i]["department"]}</td>
+                    <td onclick="openClassroom('${i}')">${data[i]["subject"]}</td>
+                    <td onclick="openClassroom('${i}')">${convertedTime} - ${convertedEndTime}</td>
+                    <td onclick="openClassroom('${i}')">${i}</td>`;
+                }
+                else {
+                    enwrow.innerHTML = `
+                        <td>${data[i]["name"]}</td>
+                        <td>${data[i]["teacher"]}</td>
+                        <td>${data[i]["department"]}</td>
+                        <td>${data[i]["subject"]}</td>
+                        <td>${convertedTime} - ${convertedEndTime}</td>
+                        
+                        <td>${i}</td>
+                        <td class="options">
+                            <form action = "/classroom/verify_itself" method = "POST">    
+                                <input type = "text" value = "${i}" name = "id" hidden>
+                                <input type = "submit" class = "approve" value = "Approve">
+                            </form>
+                            <label class = "deny" onclick="denied('${i}',this)">Deny</label>
+                            
+                        </td>`;
+                }
+                
+
+
+                sessiontable.append(enwrow);
+            }
+        }
+        function openClassroom(id){
+            window.location = `http://127.0.0.1:5000/classroom/open/${id}`;
+        }
+        updateButton.addEventListener("click",()=>{
+            updateContainer.style.display = "none";
+        });
+
+        function openApprove(id, name, department, subject){
+            console.log(updateForm.classsubject);
+            updateForm.classsubject.value = subject;
+            updateForm.classname.value = name;
+            updateForm.classdepartment.value = department;
+            updateForm.id.value = id;
+            updateContainer.style.display = "flex";
+        }
+
+        async function denied(id,element){
+            try {
+                console.log(id);
+            
+                if (element.style.backgroundColor == "red"){
+                    console.log("hehe");
+                    const headers = new Headers();
+                    var classdata = {
+                        "classroom_id":id
+                    }            
+                    headers.append("Content-Type","application/json");
+                    const response = await fetch(`http://127.0.0.1:5000/classroom/deny/`,
+                        {
+                            method:"POST",
+                            body: JSON.stringify(classdata),
+                            headers:headers
+                        }).catch(error => {
+                    messageToAll("The server is not responding at the moment. Please wait for a while and check your internet connection.");
+                });
+                    reloadContent();
+                    location.reload();
+                }
+                var confirmPrompt = document.createElement("p");
+                confirmPrompt.setAttribute("class","register");
+                confirmPrompt.textContent = "Click again to confirm.";
+                document.body.append(confirmPrompt);
+                setTimeout(()=>{
+                    element.style.backgroundColor = "black";                
+                    element.style.color = "white";
+                    element.textContent = "Deny";
+                    
+                },3000);
+                element.textContent = "Remove";
+                element.style.fontWeight = "bold";
+                element.style.backgroundColor = "red";
+                element.style.color = "black";
+            }
+            catch {
+                messageToAll("The request can't be processed right now. Please reload the page.");
+            }
+        }
+
+        var session_form = document.getElementsByClassName("session-details")[0];
+
+        session_form.start.addEventListener("input", ()=>{
+            console.log(session_form.start.value);
+        });
+    </script>
+</body>
+{%endblock%}

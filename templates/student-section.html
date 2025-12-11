@@ -1,0 +1,111 @@
+{% extends "student-nav.html" %}
+
+{% block content%}
+<head>
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='styles/std-main.css') }}">
+</head>
+<body>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js" integrity="sha384-0pUGZvbkm6XF6gxjEnlmuGrJXVbNuzT9qBBavbLwCsOGabYfZo0T0to5eqruptLy" crossorigin="anonymous"></script>
+    <div class="filler">
+        <div class="title">
+            <label>{{std_info['info']['year_section']}}</label>
+            <span>
+                {%if "BSCS" in std_info['info']['year_section']%}
+                    College of Computing Studies
+                {%endif%}
+                {%if "BSHM" in std_info['info']['year_section']%}
+                    College of Hospitality Management
+                {%endif%}
+                {%if "BSED" in std_info['info']['year_section']%}
+                    College of Education
+                {%endif%}
+                {%if "BEED" in std_info['info']['year_section']%}
+                    College of Education
+                {%endif%}
+            </span>
+        </div>
+        <div class="navs">        
+            <a class="add-class" href = "/student/main">
+                <span class="material-symbols-outlined">
+                    view_timeline
+                </span>
+                <label>Classes</label>
+            </a>
+            <a class="add-class" href = "/student/section">
+                <span class="material-symbols-outlined">
+                    menu_open
+                </span>
+                <label>Section</label>
+            </a>
+            <a class="add-class" id = "open-qr">
+                <span class="material-symbols-outlined" >
+                    history
+                </span>
+                <label>History</label>
+            </a>
+            <div class="add-class" id = "open">
+                <span class="material-symbols-outlined">
+                    meeting_room
+                </span>
+                <label>Enter Classroom</label>
+            </div>
+        </div>
+    </div>
+    <table class="std-contain" >
+        <tbody id = "student-container">
+            <tr class="student">
+                <th>
+                    Full Name
+                </th>
+                <th>
+                    Student Number
+                </th>
+                <th>
+                    Sex
+                </th>
+                <th>
+                    Email
+                </th>
+            </tr>
+            
+        </tbody>
+    </table>
+    
+    <script>
+        try {
+            fetch("https://qrsence-default-rtdb.firebaseio.com/accounts/users.json").then(x => x.json()).then(res => addStudents(res)).catch(error => {
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while and check your internet connection.");
+                });
+        }
+        catch {
+            messageToAll("A problem occurred while loading the section. Please reload the page");
+        }
+
+        var student_container = document.getElementById("student-container");
+        var infos = {{std_info|tojson}};
+        function addStudents(data){
+            var keys = Object.keys(data);
+            for(const i of keys){
+                if (data[i]["year_section"] == infos["info"]["year_section"]){
+                    student_container.innerHTML += `<tr class = 'student'>
+                <td class="hehe">
+                    <div class="profile-pic" style = "background-image:url(${data[i]["profile_pic_link"]})"></div> 
+                    <div class="student-name">${data[i]["fullName"]}</div>
+                </td>
+                <td class="student-number">${i}</td>
+                <td class="sex">${data[i]["personal_details"]['sex']}</td>  
+                <td class="email">${data[i]["personal_details"]['address']}</td> </tr>`;
+                }
+                
+            }
+        }
+
+        function messageToAll(message){
+            var confirmPrompt = document.createElement("p");
+            confirmPrompt.setAttribute("class","register");
+            confirmPrompt.textContent = message;
+            document.body.append(confirmPrompt);
+        }
+    </script>
+</body>
+{%endblock%}

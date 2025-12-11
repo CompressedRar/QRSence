@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <script src="{{ url_for('static', filename='script/html5-qrcode.min.js') }}"></script>
+        <style>
+            #html5-qrcode-anchor-scan-type-change {
+                display: none;
+            }
+        </style>
+    </head>
+    <body>
+        <div id="scanner" style="width: 500px;"></div>
+    </body>
+    
+    <script>
+        var newScanner = new Html5QrcodeScanner('scanner',{fps : 10, qrbox : 250});
+
+        async function onScanSuccess(decodedText, decodedResult){
+            console.log(decodedText+" "+decodedResult);
+            const headers = new Headers();
+
+            headers.append("Content-Type","application/json");
+
+            const response = await fetch("http://127.0.0.1:5000/add_student_test",
+            {
+                method:"POST",
+                body: JSON.stringify(decodedText),
+                headers:headers
+            }
+            );
+            
+            //newScanner.clear();
+
+        }
+
+        newScanner.render(onScanSuccess);
+    </script>
+</html>

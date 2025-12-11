@@ -1,0 +1,294 @@
+{% extends "teacher-nav.html" %}
+
+{% block content%}
+<head>
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='styles/teacher-main.css') }}">
+</head>
+<body>
+    <div class="generator-contain" style="display: none;">
+        <span class="material-symbols-outlined" id = "close-update"> 
+            close
+        </span>
+        <iframe id = "update-page"></iframe>
+    </div>
+    <div class="open-classroom">
+        <span class="material-symbols-outlined" id = "close-classroom" style="color: white; scale: 2.5; justify-self: flex-end;margin: 20px;align-self: last baseline;">
+            close
+        </span>
+        <iframe id = "class-container"></iframe>
+    </div>
+    <script src="{{ url_for('static', filename='script/html5-qrcode.min.js') }}"></script>
+    
+    <div class="filler">
+        <div class="heads">
+            <div class="profile-picture" style="background-image: url({{std_info['info']['profile_pic_link']}});" id = "propic">
+
+            </div>
+            <div class="std_info">
+                <div>
+                    <label id = "fullnamestd">{{std_info['info']['fullName']}}</label>
+                    <span class="material-symbols-outlined" id = "edit-button"> 
+                        edit_square
+                    </span>
+                </div>
+                <label style="font-size: 1rem;" id = "depart">{{std_info['info']['department']}}</label>
+                <div class="department">           
+                {%if "BSCS" in std_info['info']['department']%}
+                    College of Computing Studies
+                {%endif%}
+                {%if "BSHM" in std_info['info']['department']%}
+                    College of Hospitality Management
+                {%endif%}
+                {%if "BSED" in std_info['info']['department']%}
+                    College of Education
+                {%endif%}
+                {%if "BEED" in std_info['info']['department']%}
+                    College of Education
+                {%endif%}
+                </div>
+            </div>
+        </div>
+        <div class="add-class" id = "open">
+            <span class="material-symbols-outlined">
+                add
+            </span>
+            <label>Create Classroom</label>
+        </div>
+    </div>
+
+    <div class="add-session-container" id = "add">
+        <span class="material-symbols-outlined" id = "close">
+            close
+        </span>
+        <form class="session-details" action="/classroom/teacher/add" method="post" >
+            <div class="session-description">
+                <label style="font-size: 3rem;">Class Details</label>
+                <div class="session-header">
+                    <label class="title-label">Class Name</label>
+                    <input type="text" name = "name" placeholder="Eg. CS3B PL101" required>
+                </div>
+                <div class="session-header">
+                    <label class="title-label">Subject</label>
+                    <input type = "text" name = "subject" value = "" placeholder="Eg. Programming Languages (Optional)">
+                </div>
+                <div class="target-subject">
+                    <label class="title-label">Department</label>
+                    <select name ="department" required style="font-size: 0.9rem;">
+                        <option value="College of Computing Studies">College of Computing Studies</option>
+                        <option value="College of Education">College of Education</option>
+                        <option value="College of Hospitality Management">College of Hospitality Management</option>
+                    </select>
+                </div>
+                <div class="all-time">
+                    <div class="time-range">
+                        <label class="title-label">Time Start</label><label>(Classes may start at 7:00AM to 4:00PM)</label>
+                        <input type="time" name="start" min = "07:00" max = "16:00" required>  
+                    </div>
+                    <div class="session-header">
+                        <label class="title-label">Class Duration</label>
+                        <select name = "duration">
+                            <option value="3">3 Hours</option>
+                            <option value="5">5 Hours</option>
+                        </select>
+                    </div>   
+                    <div class="session-header">
+                        <input type="number" name = "late_time" placeholder="Enter minutes...." required min="0" max="30" value = "30" hidden>
+                    </div>                          
+                </div>
+            </div>
+            <input type="text" value={{std_info['info']['fullName']}} name = "teacher" id = "hehehehe" hidden>
+            <input type="submit" value="Create Classroom" class="start">
+        </form>
+    </div>
+    <div class="classroom">
+        <label style="font-size: 2rem;">Classrooms</label>
+
+        <div class="classroom-container" style="gap: 30px;">
+            <span class="material-symbols-outlined" id = "loading">
+                refresh
+            </span>
+        </div>
+    </div>
+    
+    
+    {% with messages = get_flashed_messages(with_categories = true)%}
+                            {% if messages%}
+                                {% for category, message in messages%}
+                                    {%if category == "classroom"%}
+                                        <p class="register">{{message}}</p>
+                                    {%endif%}
+                                {%endfor%}
+                            {%endif%}
+                        {%endwith%}
+    <script>
+        
+        var closeUpdate = document.getElementById("close-update");
+        var editUpdate = document.getElementById("edit-button");
+        var update_container = document.getElementsByClassName("generator-contain")[0];
+        var iframeUpdate = document.getElementById("update-page");
+
+        var std = {{std_info|tojson}}
+        console.log(std);
+        function validateMuna(element){
+            var bagongPass = document.getElementById("newpass");
+            var lumaPass = document.getElementById("oldpass");
+            var ulitPass = document.getElementById("conpass");
+            console.log(lumaPass.value == std["info"]["login_details"]["password"]);   
+            if(lumaPass.value != std["info"]["login_details"]["password"]){
+                console.log("hindi");
+                var newWarning = document.createElement("p");
+                newWarning.setAttribute("class", "register");
+                newWarning.textContent = "The old password is incorrect.";
+                document.body.append(newWarning);
+                return false;
+            }
+            
+            else if(bagongPass.value != ulitPass.value){
+                var newWarning = document.createElement("p");
+                newWarning.setAttribute("class", "register");
+                newWarning.textContent = "The passwords are not equal.";
+                document.body.append(newWarning);
+                return false;
+            }
+            else {   
+                element.submit();
+            }   
+        }
+        editUpdate.addEventListener("click", ()=>{
+            update_container.style.display = "flex";
+            
+            iframeUpdate.setAttribute("src", `http://127.0.0.1:5000/update/teacher/${std["studentno"]}`);
+        });
+
+        closeUpdate.addEventListener("click",()=>{
+            update_container.style.display = "none";
+        });
+
+        setInterval(()=>{
+            fetch(`https://qrsence-default-rtdb.firebaseio.com/accounts/teachers/${std["studentno"]}.json`).then(x => x.json()).then(result => {
+                document.getElementById("fullnamestd").textContent = result["fullName"];
+                document.getElementById("depart").textContent = result["department"];
+                document.getElementById("propic").style.backgroundImage = `url('${result["profile_pic_link"]}')`;
+            });
+        },1000);
+
+
+        function messageToAll(message){
+            var confirmPrompt = document.createElement("p");
+            confirmPrompt.setAttribute("class","register");
+            confirmPrompt.textContent = message;
+            document.body.append(confirmPrompt);
+        }
+        var openButton = document.getElementById("open");
+        var closeButton = document.getElementById("close");
+        var addContainer = document.getElementById("add");
+
+        openButton.addEventListener("click", ()=>{
+            addContainer.style.display = "flex";
+        });
+        closeButton.addEventListener("click", ()=>{
+            addContainer.style.display = "none";
+        });
+        var classContainer = document.getElementById("class-container");
+        var classroomIframeContainer = document.getElementsByClassName("open-classroom")[0];
+        var closeButtonClassroom = document.getElementById("close-classroom");
+
+        closeButtonClassroom.addEventListener("click",()=>{
+            classroomIframeContainer.style.display = "none";
+        });
+        function openClassroom(id){
+            
+            classContainer.setAttribute("src", `/classroom/openbyteacher/${id}`);
+            classroomIframeContainer.style.display = "flex";
+        }
+
+        var std = {{std_info|tojson}}
+        console.log(std['info']['fullName']);
+        document.getElementById("hehehehe").setAttribute("value", std['info']['fullName']);
+        console.log();
+        var class_container = document.getElementsByClassName("classroom-container")[0];
+        function askmuna(element){
+            if (confirm("Do you want to remove this classroom?")){
+                element.submit();
+            }
+            else {
+                return false;
+            }
+        }
+        try {
+            setInterval(()=>{
+                fetch("https://qrsence-default-rtdb.firebaseio.com/classrooms.json").then(x => x.json()).then(classroom => {
+                var keys= Object.keys(classroom);
+                
+                class_container.innerHTML = "";
+                for(const id of keys){
+
+                    var timeRaw = parseInt(classroom[id]["verification"]["start"][0] + classroom[id]["verification"]["start"][1]);
+                    var minutes = parseInt(classroom[id]["verification"]["start"][3] + classroom[id]["verification"]["start"][4]);
+                    
+                    var covertedTime = "";
+                    var convertedEndTime = ""
+                    var modulusTime = timeRaw % 12;
+                    if (timeRaw <= 11){
+                        convertedTime =  `${ modulusTime == 0? "12:"+(minutes <=9? "0"+String(minutes): minutes)+"AM" : (modulusTime <=9? "0"+String(modulusTime): modulusTime) + ":" + (minutes <=9? "0"+String(minutes): minutes)+"AM"}`;
+                    }
+                    else {
+                        convertedTime =  `${modulusTime == 0? "12:"+(minutes <=9? "0"+String(minutes): minutes)+"PM" : (modulusTime <=9? "0"+String(modulusTime): modulusTime) + ":" + (minutes <=9? "0"+String(minutes): minutes)+"PM"}`;
+                    }
+                    var endTimeRaw = (timeRaw + parseInt(classroom[id]["verification"]["duration"]));
+                    var modulusEndTime = endTimeRaw % 12;
+
+                    if (endTimeRaw <= 11){
+                        convertedEndTime =  `${ modulusEndTime == 0? "12:"+(minutes <=9? "0"+String(minutes): minutes)+"AM" : (modulusEndTime <=9? "0"+String(modulusEndTime): modulusEndTime) + ":" + (minutes <=9? "0"+String(minutes): minutes)+"AM"}`;
+                    }
+                    else {
+                        convertedEndTime =  `${modulusEndTime == 0? "12:"+(minutes <=9? "0"+String(minutes): minutes)+"PM" : (modulusEndTime <=9? "0"+String(modulusEndTime): modulusEndTime) + ":" + (minutes <=9? "0"+String(minutes): minutes)+"PM"}`;
+                    }
+
+                    if(classroom[id]["teacher"] == std["info"]["fullName"] && classroom[id]["verification"]["verified"]){
+                            var newRow = `
+                            <div class="class">
+                                <form action = "/classroom/delete/this" method = "POST" onsubmit = "event.preventDefault(); askmuna(this)" style = "width:110%;display:flex;flex-direction:row;justify-content:flex-end;">
+                                    <input type = "text" name = "classroom_ids" value = "${id}" hidden>
+                                    <button class = "copyIcon" style = "scale:1; margin-left: 15px; font-weight:300;align-self:last baseline; background-color: transparent;border-style:none;">
+                                        <span class="material-symbols-outlined ">
+                                            close
+                                        </span>    
+                                    </button>
+                                </form>
+                                <div class = "mgainfo">
+                                    <label class="name">${classroom[id]["name"]}</label>
+                                    <label class="time">${classroom[id]["subject"]}</label>                            
+                                    <label class="time">Time Schedule: <br>${convertedTime} - ${convertedEndTime}</label>
+                                    <label class="time" style = "display: flex; align-items: center;">
+                                        Class Code: ${id} 
+                                        <span class="material-symbols-outlined copyIcon" style = "scale:0.9; margin-left: 5px; font-weight:300;" onclick = "copyToClipBoard('${id}')">
+                                            tab_group
+                                        </span>
+                                    </label>
+                                </div>
+
+                                <a style = "text-align:center;font-size:0.9rem;text-decoration:none;align-items:center;display:flex;justify-content:center;" id = "classopen" href ="/classroom/openbyteacher/${id}">Open Classroom</a>
+                            </div>
+                            `;
+                            class_container.innerHTML += newRow;
+                            
+                        }
+                }   
+            }).catch(error => {
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while and check your internet connection.");
+                });
+            },1000);
+        }
+        catch {
+            messageToAll("A problem occurred while loading classrooms. Please check your internet connection.");
+        }
+        function copyToClipBoard(code){
+            
+            navigator.clipboard.writeText(code);
+            messageToAll("Classroom code was copied in you clipboard");
+        }
+    </script>
+    
+</body>
+{%endblock%}

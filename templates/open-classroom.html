@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <link rel="stylesheet" type="text/css" href="/static/styles/current_sessions.css">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,100..700,0..1,-50..200" />
+        <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300&family=Nunito:wght@300&family=Outfit:wght@300..900&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&display=swap" rel="stylesheet">
+    </head>
+    <body>
+        
+        <div class="student-list"  id = "std-all">
+            <div class="std-headers" style="display: flex;flex-direction: row;justify-content: space-between;align-items: center;">
+                <label style="font-size: 2.4rem;">Students</label>
+                <span class="material-symbols-outlined" style ="font-size:1.6rem; font-weight:500;" id = "std-close">
+                    close
+                </span>
+            </div>
+            <div class="student-bar">
+                <div class="choice" onclick="openAdmitted(this)" style="border-width: 6px;">
+                    Admitted
+                </div>
+                <div class="choice" onclick="openWaiting(this)">
+                    Waiting
+                </div>
+            </div>
+            <div class="student-container">
+                <div class="student">
+                    <div class="profile"></div>
+                    <div class="student-info">
+                        <label>Kenjhon Balagbag</label>
+                        <label> BSCS-1B</label>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+        <div class="tools">
+            <a href="/teacher/main" id="back">Back to Classrooms</a>
+            <a class="open-students" id = "std-open">
+                <span class="material-symbols-outlined">
+                    list_alt
+                </span>
+                Students
+            </a>
+        </div>
+        <div class="infos">
+            <div class="main-info">
+                <label class="seshtitle" style="font-weight: bold;">{{classroom_details["name"]}}</label>
+                <label>{{classroom_details["subject"]}}</label>
+                <br>
+                
+                <label id="classroom_start">a</label>
+                <label class="seshsection">Duration: {{classroom_details["verification"]["duration"]}} Hours</label>
+                <label class="seshsection">Late Time: {{classroom_details["late_time"]}} Minutes</label>
+                <label class="seshsection">Created By: {{classroom_details["teacher"]}}</label>
+                <label class="seshsection">Classroom Code: {{classroom_details["id"]}}</label>
+                <br>
+            </div>
+            <div class="report-info">
+                <label style="display: flex;align-content: center;gap: 10px;justify-content: center;" id = "dl-report-button" onclick="loading(this)">
+                    <span class="material-symbols-outlined">
+                        download
+                    </span>
+                    Download Report 
+                </label>
+                <select id = "dl-report-choice">
+                    <option value="PRELIM">PRELIM</option>
+                    <option value="MIDTERM">MIDTERM</option>
+                    <option value="FINALS">FINALS</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="scanner" id = "toggle">
+            <span class="material-symbols-outlined" id = "close">
+                close
+            </span> 
+            <div id = "scan">
+
+            </div>
+            <div class="students-of-class">
+                
+            </div>
+        </div>
+
+        <form class="add-class" action = "/class/add/byteacher" id = "newClass" method="POST">
+            <input type="text" name = "classroom_id" hidden value={{classroom_details["id"]}}>
+            <input type="text" name = "teacher" hidden value={{classroom_details["teacher"]}}>
+            <input type="text" name = "started" hidden>
+            <input type="text" name = "latitude" hidden>
+            <input type="text" name = "longitude" hidden>
+            <input type="text" name = "date" hidden >
+            <select name="term">
+                <option value="PRELIM">PRELIM</option>
+                <option value="PRELIM">MIDTERM</option>
+                <option value="PRELIM">FINALS</option>
+            </select>
+            <button id = "initiate-class" onclick="loading(this)">Add Class</button>
+        </form>
+        <label id = "class-title">Classes</label>
+        <div class="past-classes">
+            <!--
+            <form class="active" action="/class/endearly/LlLnNuNhNh" method="post">
+                <div class="main-title">
+                    <label class="term">Prelim</label>
+                    <label class="date">November 12, 2024</label>
+                </div>
+                <div class="information">
+                    <div class="stats">
+                        <label>0 Absent Students</label>
+                        <label>0 Present Students</label>
+                        <label>0 Late Students</label>
+                    </div>
+                    <div class="class-info">
+                        <label>Started: 9:30</label>
+                        <label>Ended: 10:30</label>
+                        <label>Status: Ongoing</label>
+                    </div>
+                    
+                </div>
+                <div class="details">
+                    <div>See Details</div>
+                    <input type="submit" value="End Early">
+                </div>
+            </form>-->
+        </div>
+        <div class="attendance-container">
+           
+            <div class="attendance">
+                <span class="material-symbols-outlined" style="align-self: last baseline; font-size: 2rem;" id ="close-attendance">
+                    close
+                </span>
+                <div class="total">
+                    <label style="font-size: 2rem;">Attendance</label>
+                    <div style="display: flex;flex-direction: row;">
+                        <div class="pair">
+                            <label class="stat-label present">Present</label>
+                            <span class="material-symbols-outlined present">
+                                dialogs
+                            </span>
+                        </div>
+                        <div class="pair">
+                            <label class="stat-label late">Late</label>
+                            <span class="material-symbols-outlined late">
+                                dialogs
+                            </span>
+                        </div>
+                        <div class="pair">
+                            <label class="stat-label absent">Absent</label>
+                            <span class="material-symbols-outlined absent">
+                                dialogs
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <label style="font-size: 2rem;">Students</label>
+                <div class="attendance-students">
+                    <div class="attendees">
+                        <label>Jiovanni M. Pareja</label>
+                        <span class="material-symbols-outlined absent">
+                            dialogs
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% with messages = get_flashed_messages(with_categories = true)%}
+                            {% if messages%}
+                                {% for category, message in messages%}
+                                    {%if category == "class"%}
+                                        <p class="register">{{message}}</p>
+                                    {%endif%}
+                                {%endfor%}
+                            {%endif%}
+                        {%endwith%}
+        <script src="{{ url_for('static', filename='script/html5-qrcode.min.js') }}"></script>
+        <script>
+            
+            var sessionsDito = {{classroom_details|tojson}};
+            localStorage.clear();
+            var timeNaba = false;
+            var stdcontain = document.getElementById("std-all");
+            var stdopen = document.getElementById("std-open");
+            var stdclose = document.getElementById("std-close");
+            var current_date = Date.now();
+            newClass.date.value = current_date;
+            var currentDate = new Date();
+            newClass.started.value = currentDate.getHours().toString() + ":" + currentDate.getMinutes().toString() 
+            var timeRaw = parseInt(sessionsDito["verification"]["start"][0] + sessionsDito["verification"]["start"][1]);
+            var minutes = parseInt(sessionsDito["verification"]["start"][3] + sessionsDito["verification"]["start"][4]);
+            var covertedTime = "";
+            convertedTime =  `${timeRaw % 12 == 0? "12:"+minutes+"AM" : timeRaw%12 + ":" + minutes+"PM"}`;
+            var isAdmitted = true;
+            var close_qr = document.getElementById("close");
+            var scanContainer = document.getElementById("toggle");
+            scanContainer.style.display = "none";
+            var class_url = "/class/enter_class/";
+            var classid = "";
+            var baseHour = 0;
+            var baseMinute = 0;
+
+            var dlButton = document.getElementById("dl-report-button");
+            var dlChoice = document.getElementById("dl-report-choice");
+
+            dlButton.addEventListener("click",()=>{
+                console.log(sessionsDito);
+                var convertedTime = "";
+                    var convertedEndTime = ""
+                    var modulusTime = timeRaw % 12;
+                    if (timeRaw <= 11){
+                        convertedTime =  `${ modulusTime == 0? "12:"+(minutes <=9? "0"+String(minutes): minutes)+"AM" : (modulusTime <=9? "0"+String(modulusTime): modulusTime) + ":" + (minutes <=9? "0"+String(minutes): minutes)+"AM"}`;
+                    }
+                    else {
+                        convertedTime =  `${modulusTime == 0? "12:"+(minutes <=9? "0"+String(minutes): minutes)+"PM" : (modulusTime <=9? "0"+String(modulusTime): modulusTime) + ":" + (minutes <=9? "0"+String(minutes): minutes)+"PM"}`;
+                    }
+                    var endTimeRaw = (timeRaw + parseInt(sessionsDito["verification"]["duration"]));
+                    var modulusEndTime = endTimeRaw % 12;
+
+                    if (endTimeRaw <= 11){
+                        convertedEndTime =  `${ modulusEndTime == 0? "12:"+(minutes <=9? "0"+String(minutes): minutes)+"AM" : (modulusEndTime <=9? "0"+String(modulusEndTime): modulusEndTime) + ":" + (minutes <=9? "0"+String(minutes): minutes)+"AM"}`;
+                    }
+                    else {
+                        convertedEndTime =  `${modulusEndTime == 0? "12:"+(minutes <=9? "0"+String(minutes): minutes)+"PM" : (modulusEndTime <=9? "0"+String(modulusEndTime): modulusEndTime) + ":" + (minutes <=9? "0"+String(minutes): minutes)+"PM"}`;
+                    }
+                fetch(`http://127.0.0.1:5000/classroom/generate_report/?id=${sessionsDito["id"]}&term=${dlChoice.value}&sched=${convertedTime}&end=${convertedEndTime}`).then(x => x.json()).then(res => {
+                    console.log(res["link"]);
+                    messageToAll("Opening file...");
+                    open(res["link"]);
+                    dlButton.innerHTML =`<span class="material-symbols-outlined">
+                        download
+                    </span>Download Report`;
+                });
+            });
+
+
+            function messageToAll(message){
+                var confirmPrompt = document.createElement("p");
+                confirmPrompt.setAttribute("class","register");
+                confirmPrompt.textContent = message;
+                document.body.append(confirmPrompt);
+            }
+            stdopen.addEventListener("click", ()=>{
+                stdcontain.style.right = "0px";
+            });
+            stdclose.addEventListener("click", ()=>{
+                stdcontain.style.right = "-350px";
+            });
+
+            var class_form = document.getElementById("newClass");
+            if (navigator.geolocation){
+                navigator.geolocation.getCurrentPosition((position)=>{
+                    newClass.latitude.value = position['coords']['latitude'];
+                    newClass.longitude.value = position['coords']['longitude'];
+                });
+            }
+            var modulusTime = timeRaw % 12;
+            if(timeRaw <= 11){
+                document.getElementById("classroom_start").innerHTML = `${ modulusTime == 0? "12:"+minutesRaw+"AM" : (modulusTime <=9? "0"+String(modulusTime): modulusTime) + ":" + (minutes <=9? "0"+String(minutes): minutes)+"AM"}`;
+            }
+            else {
+                document.getElementById("classroom_start").innerHTML = `${modulusTime == 0? "12:"+minutesRaw+"PM" : (modulusTime <=9? "0"+String(modulusTime): modulusTime) + ":" + (minutes <=9? "0"+String(minutes): minutes)+"PM"}`;
+            }
+            function switchStudents(element){
+                var allChoice = document.getElementsByClassName("choice");
+                for(const i of allChoice){
+                    i.style.borderWidth = "0px";
+                }
+
+                element.style.borderWidth = "6px";                
+            }
+
+            try {
+                setInterval(()=>{
+                    var class_button = document.getElementById("initiate-class");
+                    var classroom_info = {{classroom_details|tojson}};
+                    
+                    var startime = parseInt(classroom_info["verification"]["start"][0] + classroom_info["verification"]["start"][1]);
+                    var currentTime = new Date().getHours();
+                    var endtime = startime + parseInt(classroom_info["verification"]["duration"]);
+
+                    if(currentTime >= startime && currentTime <= endtime){
+                        timeNaba = true;
+                        class_button.removeAttribute("disabled");
+                        class_button.textContent = "Add Class";
+                    }
+                    else {
+                        timeNaba = false;
+                        class_button.setAttribute("disabled", "true");
+                        class_button.textContent = "Not Available";
+                    }
+                    if(currentTime > endtime || currentTime < startime){
+                        fetch("https://qrsence-default-rtdb.firebaseio.com/classes.json").then(x => x.json()).then(clas =>{
+                        var keys = Object.keys(clas);
+                        console.log("scan");
+                        var class_details = {{classroom_details|tojson}}
+                        for(const id of keys){
+                            if (clas[id]["status"] == "Finished"){
+                                
+                                continue;
+                            }
+                            if(clas[id]["classroom_id"] == class_details["id"]){
+                                const headers = new Headers();
+                                var classdata = {
+                                    "class_id":id,
+                                    "classroom_id":class_details["id"]
+                                }
+                                headers.append("Content-Type","application/json");
+                                const response = fetch(`http://127.0.0.1:5000/class/endearly/`,
+                                {
+                                    method:"POST",
+                                    body: JSON.stringify(classdata),
+                                    headers:headers
+                                }).catch(error => {
+                            messageToAll("The server is not responding at the moment. Please wait for a while and check your internet connection.");
+                        });
+                            }
+
+                        }
+                    })
+                        
+                    }
+
+                },1000);
+            }
+            catch {
+                console.log("error 1");
+                messageToAll("Unable to fetch the class data. Please check your internet connection.");
+            }
+
+            function openAdmitted(element){
+                var allChoice = document.getElementsByClassName("choice");
+                for(const i of allChoice){
+                    i.style.borderWidth = "0px";
+                }
+                element.style.borderWidth = "6px";
+
+                try {
+                    var woi = fetch(`https://qrsence-default-rtdb.firebaseio.com/classrooms/${sessionsDito['id']}.json`).then(x => x.json()).then(res => {
+                    std_container.innerHTML =  "";
+                    for( const i of res["admitted_students"]){
+                        if(i["fullName"] == "none"){
+                            continue;
+                        }
+                        fetch(`/student/${i["fullName"]}`).then(x => x.json()).then(result => {
+                            
+                            var newStudent = `
+                                <div class="student">
+                                    <div class="profile" style = "background-image:url('${result["profile_pic_link"]}');"></div>
+                                    <div class="student-info">
+                                        <label>${result["fullName"]}</label>
+                                        <label> ${result["year_section"]}</label>
+                                    </div>
+                                </div>`;
+                                std_container.innerHTML += newStudent;
+                            }).catch(error => {
+                    messageToAll("The server is not responding at the moment. Please wait for a while and check your internet connection.");
+                });
+                        }
+                    });
+                }
+                catch {
+                    console.log("error 2");
+                    messageToAll("A problem occured while loading admitted students. Please check your internet connection.")
+                }
+            }
+
+            function openWaiting(element){
+                var allChoice = document.getElementsByClassName("choice");
+                for(const i of allChoice){
+                    i.style.borderWidth = "0px";
+                }
+                element.style.borderWidth = "6px";
+
+                try {
+                    var hehe = fetch(`https://qrsence-default-rtdb.firebaseio.com/classrooms/${sessionsDito['id']}.json`).then(x => x.json()).then(res => {
+                    std_container.innerHTML =  "";
+                    for( const i of res["waiting_list"]){
+                        if(i["fullName"] == "none"){
+                            continue;
+                        }    
+                        fetch(`/student/${i["fullName"]}`).then(x => x.json()).then(result => {
+                            var newStudent = `
+                                <div class="student">
+                                    <div class="profile" style = "background-image:url('${result["profile_pic_link"]}');"></div>
+                                    <div class="student-info">
+                                        <label>${result["fullName"]}</label>
+                                        <label> ${result["year_section"]}</label>
+                                        
+                                    </div>
+                                
+                                <form action = "/classroom/verifystudent/byteacher" method = "POST" onsubmit = "loading(this)">
+                                    <input type = "text" name = "fullName" value = '${result["fullName"]}' hidden>
+                                    <input type = "text" name = "id" value = '${i["id"]}' hidden>
+                                    <input type = "text" name = "year_section" value = '${result["year_section"]}' hidden>
+                                    <input type = "text" name = "profile_pic_link" value = '${result["profile_pic_link"]}' hidden>
+                                    <input type = "text" name = "classroom_id" value = '${sessionsDito["id"]}' hidden>
+                                    <label for = "accept" style = "display:flex;flex-direction:column;align-items:center;justify-content:center;">
+                                        <span class="material-symbols-outlined" style ="font-size:1.6rem; font-weight:500;">
+                                            check
+                                        </span>
+                                        <label style ="font-size:0.7rem;">Accept</label>
+                                    </label>
+                                    <input type = "submit" value = "" hidden id ="accept">
+                                </form>
+                                <form action = "/classroom/removefromwaiting/byteacher" method = "POST" onsubmit = "loading(this)">
+                                    <input type = "text" name = "fullName" value = '${result["fullName"]}' hidden>
+                                    <input type = "text" name = "id" value = '${i["id"]}' hidden>
+                                    <input type = "text" name = "year_section" value = '${result["year_section"]}' hidden>
+                                    <input type = "text" name = "profile_pic_link" value = '${result["profile_pic_link"]}' hidden>
+                                    <input type = "text" name = "classroom_id" value = '${sessionsDito["id"]}' hidden>
+                                    <label for = "deny" style = "display:flex;flex-direction:column;align-items:center;justify-content:center;">
+                                        <span class="material-symbols-outlined" style ="font-size:1.6rem; font-weight:500;">
+                                            close
+                                        </span>
+                                        <label style ="font-size:0.7rem;"">Deny</label>
+                                    </label>
+                                    <input type = "submit" value = "" hidden id ="deny">
+                                </form>
+                                </div>`;
+                                std_container.innerHTML += newStudent;
+                            }).catch(error => {
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while and check your internet connection.");
+                });
+                        }
+                    }).catch(error => {
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while and check your internet connection.");
+                });
+                }
+                catch {
+                    console.log("error 3");
+                    messageToAll("A problem occured when loading the students. Please check you internet connection.");
+                }
+            }
+
+            function processData(data){
+                
+                var keys = Object.keys(data);
+                document.getElementById("attend").innerHTML = "";
+                for(const i of keys){
+                    var newRow = `<tr><td>${i}</td><td>${data[i]["status"]}</td><td>${data[i]["time_of_entry"]}</td>`;
+                    document.getElementById("attend").innerHTML+=newRow;
+                }
+            }
+            function loading(element){
+                for(const i of element.children){
+                    i.style.display = "none";
+                }
+                element.innerHTML +=`<span class="material-symbols-outlined loadingicon" >autorenew</span>`;
+            }
+            close_qr.addEventListener("click", ()=>{
+                window.location.reload();
+                scanContainer.style.display = "none";
+            });
+
+            var std_container = document.getElementsByClassName("student-container")[0];
+            try {
+                var hehe = fetch(`https://qrsence-default-rtdb.firebaseio.com/classrooms/${sessionsDito['id']}.json`).then(x => x.json()).then(res => {
+                    std_container.innerHTML =  "";
+                    for( const i of res["admitted_students"]){
+                        if(i["fullName"] == "none"){
+                            continue;
+                        }
+                        fetch(`/student/${i["fullName"]}`).then(x => x.json()).then(result => {
+                            
+                            var newStudent = `
+                                <form class="student" action = "/classroom/kick" method = "POST" onsubmit ="event.preventDefault(); askmuna(this);">
+                                    <input type = "text" name = "classroom_id" value = '${sessionsDito["id"]}' hidden>
+                                    <input type = "text" name = "student_id" value = '${i["id"]}' hidden>
+                                    <div class="profile" style = "background-image:url('${result["profile_pic_link"]}');"></div>
+                                    <div class="student-info">
+                                        <label>${result["fullName"]}</label>
+                                        <label> ${result["year_section"]}</label>
+                                    </div>
+                                    <button class = "remove-admit">
+                                        <span class="material-symbols-outlined">
+                                            close
+                                        </span>
+                                    </button>
+                                </form>`;
+                                std_container.innerHTML += newStudent;
+                        }).catch(error => {
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while and check your internet connection.");
+                });
+                        
+                    }
+                }).catch(error => {
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while and check your internet connection.");
+                });
+            }
+            catch {
+                console.log("error 4");
+                messageToAll("A problem occurred while loading admitted students. Please check your internet connection");
+            }
+        
+        var class_container  = document.getElementsByClassName("past-classes")[0];
+        function askmuna(element){
+            if (confirm("Do you want to remove this student?")){
+                element.submit();
+            }
+            else {
+                return false;
+            }
+        }
+        try {
+            fetch("https://qrsence-default-rtdb.firebaseio.com/classes.json").then(x => x.json()).then(clas =>{
+                var keys = Object.keys(clas);
+                var class_details = {{classroom_details|tojson}};
+                for(const id of keys){
+                    if(clas[id]["classroom_id"] == class_details["id"]){
+                        var totalmilli = parseInt(clas[id]["date"]) +(parseInt(class_details["verification"]["duration"])*60*60*1000);
+                        var newEnd = new Date(parseInt(totalmilli));
+
+                        var startHour = new Date(parseInt(clas[id]["date"])).getHours();
+                        var startMinutes = new Date(parseInt(clas[id]["date"])).getMinutes();
+
+                        var timeRaw = startHour;
+                        var minutesRaw = startMinutes;
+
+                        var covertedTime = "";
+
+                        convertedTime =  `${timeRaw % 12 == 0? "12:"+minutes+"AM" : timeRaw%12 + ":" + minutes+"PM"}`;
+                        var covertedTime = "";
+                        var modulusTime = timeRaw % 12;
+
+                        var convertedEndTime = "";
+                        var endTimeRaw = parseInt(clas[id]["ended"][0] + clas[id]["ended"][1]);
+                        var modulusEndTime = endTimeRaw % 12;
+                        var endMinutes = parseInt(clas[id]["ended"][3] + clas[id]["ended"][4]);
+
+                        if (endTimeRaw <= 11){
+                            convertedEndTime =  `${ modulusEndTime == 0? "12:"+endMinutes+(endMinutes <=9? "0"+String(endMinutes): endMinutes)+"AM" : (modulusEndTime <=9? "0"+String(modulusEndTime): modulusEndTime) + ":" + (endMinutes <=9? "0"+String(endMinutesminutes): endMinutes)+"AM"}`;
+                        }
+                        else {
+                            convertedEndTime =  `${modulusEndTime == 0? "12:"+endMinutes+(endMinutes <=9? "0"+String(endMinutes): endMinutes)+"PM" : (modulusEndTime <=9? "0"+String(modulusEndTime): modulusEndTime) + ":" + (endMinutes <=9? "0"+String(endMinutes): endMinutes)+"PM"}`;
+                        }
+                        var startedTime = timeRaw <= 11? `${ modulusTime == 0? "12:"+minutesRaw+"AM" : (modulusTime <=9? "0"+String(modulusTime): modulusTime) + ":" + (minutesRaw <=9? "0"+String(minutesRaw): minutesRaw)+"AM"}` : `${modulusTime == 0? "12:"+minutesRaw+"PM" : (modulusTime <=9? "0"+String(modulusTime): modulusTime) + ":" + (minutesRaw <=9? "0"+String(minutesRaw): minutesRaw)+"PM"}`;
+                        var newRow  = `
+                            <form class="active" action="/class/endearly/byteacher/${class_details["id"]}" method = "POST">
+                                <input type="text" value='${id}' name = "class_id" hidden>
+                                <input type="text" value='${class_details["id"]}' name = "classroom_id" hidden>
+                                    
+                                    <div style = "display:flex; flex-direction:row; justify-content: space-between;margin-bottom: -20px;align-items: center;">
+                                        <label class="term">${clas[id]["term"]}</label>
+                                        ${clas[id]["status"] == "Finished"? `<p onclick = "getAttendance('${id}','${startedTime}','${convertedEndTime}',this)" class="classAttendance"><span class="material-symbols-outlined">download</span> Download Attendance</p>`:"<p></p>"}
+                                    </div>
+                                    <label class="date">${new Date(parseInt(clas[id]["date"])).toLocaleDateString()}</label>
+
+                                </div>
+                                <div class="information">
+                                    <div class="stats"> 
+                                        <label>${Object.keys(clas[id]["absents"]).length - 1} Absent Students</label>
+                                        <label>${Object.keys(clas[id]["presents"]).length - 1} Present Students</label>
+                                        <label>${Object.keys(clas[id]["lates"]).length - 1} Late Students</label>
+                                    </div>
+                                    <div class="class-info">
+                                        
+                                        <label>Started: ${timeRaw <= 11? `${ modulusTime == 0? "12:"+minutesRaw+"AM" : (modulusTime <=9? "0"+String(modulusTime): modulusTime) + ":" + (minutesRaw <=9? "0"+String(minutesRaw): minutesRaw)+"AM"}` : `${modulusTime == 0? "12:"+minutesRaw+"PM" : (modulusTime <=9? "0"+String(modulusTime): modulusTime) + ":" + (minutesRaw <=9? "0"+String(minutesRaw): minutesRaw)+"PM"}`}</label>
+                                        <label>${clas[id]["ended"] == "Currently Ongoing"? clas[id]["ended"]:"Ended:"+ convertedEndTime}</label>
+                                        <label>Status: ${clas[id]["status"]}</label>
+                                    </div>
+                                    
+                                </div>
+                                <div class="details" >
+                                    ${ clas[id]["status"] != "Finished"?`<div class = "options" onclick = "openCamera('${id}',${startHour}, ${startMinutes})" style = "width: 40px;">
+                                            <span class="material-symbols-outlined">
+                                                qr_code_scanner
+                                            </span>
+                                        </div><div class = "options"  onclick = "displayDetails('${id}')" style = "width: 100px;">Attendance</div>`:`<div class = "options"  onclick = "displayDetails('${id}')">Attendance</div>` }                                
+                                    ${clas[id]["status"] != "Finished"?`<input type="submit" value="End Early" >`:""}
+                                </div>
+                            </form>
+                        `;
+                        class_container.innerHTML += newRow;
+                    }
+                }
+            }).catch(error => {
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while and check your internet connection.");
+                });
+        }
+        catch {
+            console.log("error 5");
+            messageToAll("A problem occurred while loading classes. Please check your internet connection");
+        }
+
+        const delay = (delayInms) => {
+            return new Promise(resolve => setTimeout(resolve, delayInms));
+        };
+
+        function getAttendance(id, started, finished, element){
+            loading(element);
+            fetch(`http://127.0.0.1:5000/classroom/generate_attendance/?id=${id}&started=${started}&ended=${finished}`).then(x=>x.json()).then(res =>{
+                messageToAll("Opening file...");
+                window.open(res["link"]);
+                element.innerHTML = `<span class="material-symbols-outlined">download</span> <label>Download Attendance</label></p>`;
+            });
+        }
+
+        var newScanner = new Html5QrcodeScanner('scan',{fps : 100, qrbox : 500});
+        var aud = new Audio("http://127.0.0.1:5000/static/sounds/ping.mp3");
+        
+        function onScanSuccess(decodedText, decodedResult){
+            aud.play();        
+                var startLate = {
+                        "hours": baseHour,
+                        "minutes" : parseInt(sessionsDito["late_time"]) + baseMinute
+                    };
+                    //console.log(classid);
+                    var startime = parseInt(sessionsDito["verification"]["start"][0] + sessionsDito["verification"]["start"][1]);
+                    var endtime = startime + parseInt(sessionsDito["verification"]["duration"]);
+                    var currentTime = parseInt(JSON.parse(decodedText)["hour"]); 
+                    const headers = new Headers();
+                    headers.append("Content-Type","application/json");  
+
+                    if (JSON.parse(decodedText)["class_id"] == classid && currentTime >= startime && currentTime <= endtime){
+                        var scanTime = new Date(); // now
+                        var code = String(decodedText)
+
+                        if(scanTime.getHours() == startLate["hours"] && scanTime.getMinutes() <= startLate["minutes"]){
+                            console.log("HINDI LATE");
+                            code = code.slice(0, code.length - 1) + `,"status":"present"` + code.slice(code.length - 1);
+                        }
+                        else {
+                            console.log("LATE KA NA");
+                            code = code.slice(0, code.length - 1) + `,"status":"late"` + code.slice(code.length - 1);
+                        }
+                        //determine if late
+
+                        fetch(class_url,
+                        {
+                        method:"POST",
+                        body: code,
+                        headers:headers
+                        }).catch(error => {
+                            messageToAll("The server is not responding at the moment. Please wait for a while and check your internet connection.");
+                        });
+                    }
+                    else {
+                        document.body.innerHTML += `<p class="register">Invalid QR Code</p>`;
+                    }
+                
+            }
+        newScanner.render(onScanSuccess);
+        var attendanceContainer = document.getElementsByClassName("attendance-container")[0];
+        var attendanceButton = document.getElementById("close-attendance");
+
+        attendanceButton.addEventListener("click", ()=>{
+            attendanceContainer.style.display = "none";
+        });
+
+        function displayDetails(id){
+            try {
+                fetch(`https://qrsence-default-rtdb.firebaseio.com/classes/${id}.json`).then(x => x.json()).then(result =>{
+                    var allpresents = result["presents"];
+                    var alllates = result["lates"];
+                    var allabsents = result["absents"];
+                    var attendeescontainer = document.getElementsByClassName("attendance-students")[0];
+                    attendeescontainer.innerHTML = "";
+                    for(const i of Object.keys(allpresents)){
+                        if(i == "none"){
+                            continue;
+                        }
+                        newStudent = `
+                        <div class="attendees">
+                            <label>${i}</label>
+                            <span class="material-symbols-outlined present">
+                                dialogs
+                            </span>
+                        </div>`;
+                        attendeescontainer.innerHTML += newStudent;
+
+                    }
+                    for(const i of Object.keys(alllates)){
+                        if(i == "none"){
+                            continue;
+                        }
+                        newStudent = `
+                        <div class="attendees">
+                            <label>${i}</label>
+                            <span class="material-symbols-outlined late">
+                                dialogs
+                            </span>
+                        </div>`;
+                        attendeescontainer.innerHTML += newStudent;
+
+                    }
+                    for(const i of Object.keys(allabsents)){
+                        if(i == "none"){
+                            continue;
+                        }
+                        newStudent = `
+                        <div class="attendees">
+                            <label>${i}</label>
+                            <span class="material-symbols-outlined absent">
+                                dialogs
+                            </span>
+                        </div>`;
+                        attendeescontainer.innerHTML += newStudent;
+                    }
+                    attendanceContainer.style.display = "flex";
+                }).catch(error => {
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while and check your internet connection.");
+                });
+            }
+            catch {
+                console.log("error 6");
+                messageToAll("A problem occurred while loading classes. Please check your internet connection");
+            }
+        }
+        
+        function openCamera(class_id, hour, minute){    
+            baseHour = hour;
+            baseMinute = minute;
+            scanContainer.style.display = "flex";
+            
+            localStorage["current_id"] = class_id;
+            localStorage["current_hour"] = hour;
+            localStorage["current_minute"] = minute;
+            
+            classid = class_id;
+            class_url = "/class/enter_student/" + class_id;
+            console.log(baseHour);
+        }
+        
+        </script>
+    </body>
+</html>

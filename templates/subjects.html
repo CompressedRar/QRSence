@@ -1,0 +1,382 @@
+{% extends "navigation.html" %}
+
+{% block content%}
+<head>
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='styles/subjects.css') }}">
+</head>
+<body>
+    <div class="add-subjects">
+        <span class="material-symbols-outlined" id = "close" style="position: relative; left: 45%;top:5%;color: white;font-size: 4rem;">
+            close
+        </span>
+        <div class="container">         
+            <form class="add-container" id="subject-form">          
+                <div class="subject-details">
+                    <div class="subject-details-container">
+                        <h1 style="margin-bottom: -5px;">Subject Details</h1>
+                        <label>Subject Name</label>
+                        <input type="text" placeholder="Eg. Programming Languages" name="name" id = "namae">
+                        <label>Subject Course Code</label>
+                        <input type="text" placeholder="eg. PL101" name="code" id = "codo">
+                        <label>Department</label>
+                        <select name="department">
+                            <option value = "BSCS">BSCS</option>
+                            <option value = "BSHM">BSHM</option>
+                            <option value = "BSED">BSED</option>
+                            <option value = "BEED">BEED</option>
+                        </select>
+                        <h3>Assigned Teachers</h3>
+                        <div class="teacher-container" id = "assigned">
+                        </div>
+                    </div>
+                </div>
+                <div class="avail-teachers">
+                    <h1>Add Teacher to the Subject</h1>
+                    <input type="text" class="search-bar" id = "search" placeholder="Search the name here...">
+                    <p>Available Teachers</p>
+                    <div class="available-teacher"  id = "teach">
+                        
+                    </div>
+                </div>
+            </form>
+        </div>
+        
+        <h1 onclick="sendSubjects()" id = "adding">Add Subject</h1>
+    </div>
+    <div class="subjects-container">
+        <div class="main-header">
+            <h1>Subjects</h1>
+            <button id = "open">
+                Add Subject
+            </button>
+        </div>
+        <div class="course-subjects">
+            <div class="another-header">
+                <h1>BSCS</h1>                
+            </div> 
+            <div class="subjects" id = "CS">
+                
+            </div>
+
+            <div class="another-header">
+                <h1>BSHM</h1>
+                
+            </div> 
+            <div class="subjects" id = "HM">
+                
+            </div>
+            
+            <div class="another-header">
+                <h1>BSED</h1>
+               
+            </div> 
+            <div class="subjects" id = "SE">
+                
+            </div>
+
+            <div class="another-header">
+                <h1>BEED</h1>
+                
+            </div> 
+            <div class="subjects" id = "ED">
+                
+            </div>
+        </div> 
+    </div>
+    <form id="confirmation-container" action = "/subjects/remove" method="POST">
+        <div class="confirm">
+            <label>Are you sure you want to remove?</label>
+            <div class="choices">
+                
+                <input type = "submit" value = "Confirm" id ="confirm">
+                <p id ="cancel">Cancel</p>
+            </div>
+        </div>
+        <input type="text" hidden name = "subject_id" value="=">
+    </form>
+    {% with messages = get_flashed_messages(with_categories = true)%}
+                            {% if messages%}
+                                {% for category, message in messages%}
+                                    {%if category == "subject"%}
+                                        <p class="register">{{message}}</p>
+                                    {%endif%}
+                                {%endfor%}
+                            {%endif%}
+                        {%endwith%}
+    <script>
+
+        var messageBox = document.getElementById("confirmation-container");
+        var yesButton = document.getElementById("yes");
+        var cancelButton = document.getElementById("cancel");
+        var dynamicLink  = "/subjects/add";
+        var teacher_container = document.getElementById("teach");
+        var assigned_container = document.getElementById("assigned");
+        var subject_form = document.getElementById("subject-form");
+        var openButton = document.getElementById("open");
+        var closeButton = document.getElementById("close");
+        var cs_subjects = document.getElementById("CS");
+        var hm_subjects = document.getElementById("HM");
+        var se_subjects = document.getElementById("SE");
+        var ed_subjects = document.getElementById("ED");
+        var search_bar = document.getElementById("search");
+        
+        function updateMode(name, code){
+            try {
+                if (teacher_container.children.length == 0){
+                messageToAll("You need to have atleast one registered teacher.");
+                return;
+                }
+                document.getElementsByClassName("add-subjects")[0].style.display = "flex";
+                dynamicLink  = "/subjects/update";
+                var textBoxName = document.getElementById("namae");
+                var textBoxCode = document.getElementById("codo");
+
+                textBoxName.value = name;
+                textBoxCode.value = code;
+
+                textBoxName.setAttribute("readonly", "true");
+                textBoxCode.setAttribute("readonly", "true");
+            }
+            catch {
+                messageToAll("Any information update can't be processed right now. Please reload the page.");
+            }
+        }
+
+        function addingMode(){
+            try {
+                if (teacher_container.children.length == 0){
+                    messageToAll("You need to have atleast one registered teacher.");
+                    return;
+                }
+                dynamicLink  = "/subjects/add";
+                var textBoxName = document.getElementById("namae");
+                var textBoxCode = document.getElementById("codo");
+
+                textBoxName.value = "";
+                textBoxCode.value = "";
+
+                textBoxName.removeAttribute("readonly");
+                textBoxCode.removeAttribute("readonly");
+            }
+            catch {
+                messageToAll("An unexpected problem occur when adding a subject. Please reload the page.");
+            }
+        }
+
+        cancelButton.addEventListener("click", ()=>{
+            messageBox.style.display = "none";
+        });
+
+        function promptConfirm(sub_id){
+            messageBox.style.display = "flex";
+            messageBox.subject_id.value  = sub_id;
+        }
+
+
+        try {
+            fetch("https://qrsence-default-rtdb.firebaseio.com/accounts/teachers.json").then(x => x.json()).then(result => availableTeachers(result)).catch(error => {
+                        messageToAll("Firebase is not responding at the moment. Please wait for a while and check your internet connection.");
+                    });
+        }
+        catch {
+            messageToAll("Unable to load teachers right now. Please check your internet connection.");
+        }
+
+        function availableTeachers(data){
+            var keys = Object.keys(data);
+
+            for(const i of keys){
+                
+                var newRow = document.createElement("div");
+                newRow.setAttribute("class","teach");
+                newRow.setAttribute("id",i);
+                newRow.innerHTML = `
+                        <div class = "infios">
+                            <div class="teacher-pic" style = "background-image:url('${data[i]["profile_pic_link"]}')"></div>
+                            <div class="teacher-info">
+                                <label class="tc-name">${data[i]["fullName"]}</label>
+                                <label class="tc-dept">${data[i]["department"]}</label>
+                            </div>    
+                        </div>
+                        <p onclick = "transfer(this.parentElement)">Add</p>
+                        <input type = "text" value = "${i}" hidden readonly>`;
+                teacher_container.append(newRow);   
+            }
+        }
+
+        function checkAssignedTeachers(name, image_link){
+            try {
+                for(const i of assigned_container.children){
+                    var imagel = i.children[0].style.backgroundImage;
+                    var mismonglink = imagel.substring(5, imagel.length - 2);
+                    var namel = i.children[1].children[0].textContent;
+                    if(name == namel && imagel == image_link){
+                        return true;
+                    }
+                    else {
+                        return false;
+                    }
+                }
+                return false;  
+            }    
+            catch {
+                messageToAll("Something unexpected happen. Please reload the page.");
+            }      
+        }
+
+        function isAssignedTeacherEmpty(){
+            return assigned_container.children.length == 0
+        }
+
+        function messageToAll(message){
+            var confirmPrompt = document.createElement("p");
+            confirmPrompt.setAttribute("class","register");
+            confirmPrompt.textContent = message;
+            document.body.append(confirmPrompt);
+        }
+
+        function transfer(element){
+            try{
+                if (checkAssignedTeachers(element.children[0].children[1].children[0].textContent.split(" ")[0], element.children[0].children[0].style.backgroundImage)){
+                    messageToAll("This teacher was already assigned in this subject.");
+                    return;
+                }
+                var newRow = document.createElement("div");
+                newRow.setAttribute("class","teach");
+                newRow.setAttribute("id",element.id + "-new");
+                newRow.innerHTML = `<div class="teacher-pic"></div>
+                                <div class="teacher-info">
+                                    <label class="tc-name">${element.children[0].children[1].children[0].textContent.split(" ")[0]}</label>
+                                </div>`;
+                newRow.children[0].style.backgroundImage = element.children[0].children[0].style.backgroundImage;
+
+                newRow.addEventListener("click",()=>{
+                    assigned_container.removeChild(document.getElementById(element.id + "-new"));
+                });
+
+                assigned_container.append(newRow);
+            }
+            catch {
+                messageToAll("A problem occured while adding the teacher. Please reload the page.")
+            }
+        }
+        function bringBack(id){
+            document.getElementById(id).style.display = "flex";
+        }
+        search_bar.addEventListener("input", ()=>{
+            var allteacher = teacher_container.children;
+            iterate();
+            for(const a of allteacher){
+                a.style.display = "none";
+                if (a.children[1].children[0].textContent.toLowerCase().substring(0, search_bar.value.length) == search_bar.value){
+                    a.style.display = "flex";
+                }
+            }
+
+
+        });
+        function iterate(){
+            var allteach = assigned_container.children;
+            for(const i of allteach){
+            }
+        }
+        function sendSubjects(){
+            try {
+                if(isAssignedTeacherEmpty()){
+                    messageToAll("Subjects must have at least one teacher assigned to it.");
+                    return;
+                }
+                if (String(subject_form.name.value).trim() == "" || String(subject_form.code.value).trim() == ""){
+                    messageToAll("All textboxes must be filled.");
+                    return;
+                }
+                var teacher = new Array();
+                for(const i of assigned_container.children){
+                    teacher.push(i.id.replace("-new",""));
+                }
+                fetch(dynamicLink,
+                    {
+                        method :"POST",
+                        body:JSON.stringify({subject : String(subject_form.name.value).trim(),
+                            code: String(subject_form.code.value).trim(), 
+                            department : subject_form.department.value,
+                            teachers : teacher
+                        })
+                    }
+                );
+                setTimeout(()=>{
+                    window.location.reload();
+                }, 5000);
+            }
+            catch {
+                messageToAll("The server cannot process your request right now. Please wait a moment.")
+            }
+        }
+        openButton.addEventListener("click", ()=>{
+            if (teacher_container.children.length == 0){
+                messageToAll("You need to have atleast one registered teacher.");
+                return;
+            }
+            addingMode();
+            document.getElementsByClassName("add-subjects")[0].style.display = "flex";
+        });
+        closeButton.addEventListener("click", ()=>{
+            document.getElementsByClassName("add-subjects")[0].style.display = "none";
+        });
+
+        try {
+            fetch("https://qrsence-default-rtdb.firebaseio.com/subjects.json").then(x => x.json()).then(res => loadSubjects(res)).catch(error => {
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while and check your internet connection.");
+                });
+        }
+        catch {
+            messageToAll("Unable to load subjects right now. Please check your internet connection.");
+        }
+        
+
+        function loadSubjects(allsubs){  
+            var keys = Object.keys(allsubs);
+            for (const i of keys ){
+                var newSubject = document.createElement("div");
+                newSubject.setAttribute("class", "subject");
+                newSubject.innerHTML += `
+                    <div class="subject-info">
+                        <h2>${allsubs[i]["code"]}</h2>
+                        <label>${allsubs[i]["subject"]}</label>
+                    </div>`;
+                var signed = document.createElement("div");
+                signed.setAttribute("class" , "teachers");
+                var teacherkey = Object.keys(allsubs[i]["teachers"]);
+                for (const e of teacherkey){
+                    signed.innerHTML += `<div class = "teacher" style = "background-image: url('${allsubs[i]["teachers"][e]["profile_pic_link"]}')"></div>`;
+                }
+                var assteacher = document.createElement("div");
+                assteacher.setAttribute("class", "asssigned-teachers");
+                assteacher.innerHTML += "<h4>Assigned Teachers: </h4>";
+                assteacher.appendChild(signed); 
+                newSubject.append(assteacher);
+                newSubject.innerHTML += `
+                    <div class="options" action = "/subjects/remove" method = "POST">
+                        <p class = "edit" onclick= "updateMode('${allsubs[i]["subject"]}','${allsubs[i]["code"]}')">Edit</p>
+                        <p class = "remove" onclick= "promptConfirm('${i}')">Remove</p>   
+                        <input type='text' value = "${i}" name = "id" hidden>
+                    </div>
+                `;
+                var dept = allsubs[i]["department"];
+                
+                if(dept == "BSCS"){
+                    cs_subjects.append(newSubject);
+                }
+                else if(dept == "BSHM"){
+                    hm_subjects.append(newSubject);
+                }
+                else if(dept == "BSED"){
+                    se_subjects.append(newSubject);
+                }else if(dept == "BEED"){
+                    ed_subjects.append(newSubject);
+                }
+            }
+        }
+    </script>
+</body>
+{%endblock%}

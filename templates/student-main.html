@@ -1,0 +1,345 @@
+{% extends "student-nav.html" %}
+
+{% block content%}
+<head>
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='styles/std-main.css') }}">
+</head>
+<body>
+    
+    <div class="generator-contain">
+        <img id = "mismong-qr" src = "https://storage.googleapis.com/qrsence.appspot.com/2022-1212.png">
+    </div>
+    <div class="generator-contain" style="display: none;">
+        <span class="material-symbols-outlined" id = "close-update"> 
+            close
+        </span>
+        <iframe id = "update-page"></iframe>
+    </div>
+    <div class="insert-code" id = "insertion">
+        <span class="material-symbols-outlined" id="close">
+            close
+        </span>
+        <form class="enter-classroom" action="/classroom/waitinglist/" method="post">           
+            <label>
+                Enter Class Code
+            </label>
+            <input type="text" name = "classroom_id" required>
+            <input type="text" name = "std_id" value = {{std_info['studentno']}} hidden>
+            <input type="submit">
+        </form>
+    </div>
+    <div class="filler">
+        <div class="heads">
+            <div class="profile-picture" id ="propic">
+
+            </div>
+            <div class="std_info">
+                <div>
+                    <label id = "fullnamestd">{{std_info['info']['fullName']}}</label>
+                    <span class="material-symbols-outlined" id = "edit-button"> 
+                        edit_square
+                    </span>
+                </div>
+                <label style="font-size: 1rem;" id = "yearsec">{{std_info['info']['year_section']}}</label>
+                <div class="department" id = "depart">           
+                {%if "BSCS" in std_info['info']['year_section']%}
+                    College of Computing Studies
+                {%endif%}
+                {%if "BSHM" in std_info['info']['year_section']%}
+                    College of Hospitality Management
+                {%endif%}
+                {%if "BSED" in std_info['info']['year_section']%}
+                    College of Education
+                {%endif%}
+                {%if "BEED" in std_info['info']['year_section']%}
+                    College of Education
+                {%endif%}
+                </div>
+                __________________________________________________________________
+                <div style="font-size: 1rem;display: flex;flex-direction: row;gap: 20px;">
+                    <label id = "present-stat" style="font-size: 1rem;">Absences: {{std_info['info']['presents']}} Classes</label>
+                    <label id = "absent-stat" style="font-size: 1rem;">Absences: {{std_info['info']['absents']}} Classes</label>
+                    <label id = "late-stat" style="font-size: 1rem;">Lates: {{std_info['info']['lates']}} Classes</label>
+                </div>
+            </div>
+            
+        </div>
+        <div class="navs">    
+              
+            <a class="add-class" href = "/student/main">
+                <span class="material-symbols-outlined">
+                    view_timeline
+                </span>
+                <label>Classes</label>
+            </a>
+            <a class="add-class" href = "/student/section">
+                <span class="material-symbols-outlined">
+                    menu_open
+                </span>
+                <label>Section</label>
+            </a>
+            <a class="add-class" id = "open-qr">
+                <span class="material-symbols-outlined" >
+                    history
+                </span>
+                <label>Activities</label>
+            </a>
+            <div class="add-class" id = "open">
+                <span class="material-symbols-outlined">
+                    meeting_room
+                </span>
+                <label>Enter Classroom</label>
+            </div>  
+        </div>
+        
+    </div>
+    <div class="notification-container">
+        <label style="font-size: 2rem;margin-bottom: 30px;margin-top: 30px;">Activities</label>
+        
+    </div>
+    <div class="classroom">
+        <label style="font-size: 2rem;">Classrooms</label>
+
+        <div class="classroom-container" style="gap: 30px;">
+            <span class="material-symbols-outlined" id = "loading">
+                refresh
+            </span>
+        </div>
+    </div>
+    
+    
+    {% with messages = get_flashed_messages(with_categories = true)%}
+                            {% if messages%}
+                                {% for category, message in messages%}
+                                    {%if category == "classroom"%}
+                                        <p class="register">{{message}}</p>
+                                    {%endif%}
+                                {%endfor%}
+                            {%endif%}
+                        {%endwith%}
+    <script>
+        var openNotifs = document.getElementById("open-qr");
+        var closeUpdate = document.getElementById("close-update");
+        var editUpdate = document.getElementById("edit-button");
+        var std = {{std_info|tojson}}
+        var class_container = document.getElementsByClassName("classroom-container")[0];
+        var  open_button = document.getElementById("open");
+        var  close_button = document.getElementById("close");
+        var container = document.getElementById("insertion");
+        var gen_container = document.getElementsByClassName("generator-contain")[0];
+        var update_container = document.getElementsByClassName("generator-contain")[1];
+        var iframeUpdate = document.getElementById("update-page");
+        console.log(std);
+        gen_container.style.display = "none";
+        update_container.style.display = "none";
+        editUpdate.addEventListener("click", ()=>{
+            update_container.style.display = "flex";
+            iframeUpdate.setAttribute("src", `http://127.0.0.1:5000/update/student/${std["studentno"]}`);
+        });
+
+        closeUpdate.addEventListener("click",()=>{
+            update_container.style.display = "none";
+        });
+
+
+            openNotifs.addEventListener("click",()=>{
+                notif_container.style.right = "0px";
+            });
+            
+            var notif_container = document.getElementsByClassName("notification-container")[0];
+            notif_container.addEventListener("click",()=>{
+                notif_container.style.right = "-300px";
+            });
+
+        gen_container.addEventListener("click", ()=>{
+            gen_container.style.display = "none";
+        });
+        
+        function generateqr(class_id){
+            try {
+                if(class_id == "No ID"){
+                    document.body.innerHTML += `<p class="register">There is no ongoing class.</p>`;
+                    setTimeout(()=>{
+                        window.location.reload();
+                    },1000);
+                    return;
+                }
+                var stdid = {{std_info|tojson}}
+                var dtae = new Date();
+                var value = `{"name":"${stdid['info']['fullName']}","hour":"${dtae.getHours()}","class_id":"${class_id}","student_no":"${stdid["studentno"]}"}`;
+                
+                var qr = document.getElementById("mismong-qr");
+                        
+                qr.setAttribute("src", `https://api.qrserver.com/v1/create-qr-code/?data=${value}&amp;size=500x500`);
+                gen_container.style.display = "flex";
+            }
+            catch {
+                console.log("he,lo");
+                messageToAll("A problem occurred while generating QR code. Please check your internet connection.");
+            }
+
+        }
+
+        function nasaLoobBa(latitude, longitude){
+            var e = 14.904677;
+            var n = 121.042800;
+            var s = 121.042205;
+            var w = 14.904105;
+
+            if(latitude < e && latitude > w && longitude < n && longitude > s){
+                console.log("LOOB");
+            }
+            else {
+                console.log("LABAS");
+            }
+        }
+        open_button.addEventListener("click", ()=>{
+            container.style.display = "flex";
+        });
+
+        close_button.addEventListener("click", ()=>{
+            container.style.display = "none";
+        });
+        
+        try {
+            setInterval(()=>{
+                fetch("https://qrsence-default-rtdb.firebaseio.com/classrooms.json").then(x => x.json()).then(classroom => {
+                var keys= Object.keys(classroom);
+                
+                class_container.innerHTML = "";
+                for(const id of keys){
+
+                    var timeRaw = parseInt(classroom[id]["verification"]["start"][0] + classroom[id]["verification"]["start"][1]);
+                    var minutes = parseInt(classroom[id]["verification"]["start"][3] + classroom[id]["verification"]["start"][4]);
+                    
+                    var covertedTime = "";
+                    var convertedEndTime = ""
+                    var modulusTime = timeRaw % 12;
+                    if (timeRaw <= 11){
+                        convertedTime =  `${ modulusTime == 0? "12:"+minutes+"AM" : (modulusTime <=9? "0"+String(modulusTime): modulusTime) + ":" + (minutes <=9? "0"+String(minutes): minutes)+"AM"}`;
+                    }
+                    else {
+                        convertedTime =  `${modulusTime == 0? "12:"+minutes+"PM" : (modulusTime <=9? "0"+String(modulusTime): modulusTime) + ":" + (minutes <=9? "0"+String(minutes): minutes)+"PM"}`;
+                    }
+                    var endTimeRaw = (timeRaw + parseInt(classroom[id]["verification"]["duration"]));
+                    var modulusEndTime = endTimeRaw % 12;
+
+                    if (endTimeRaw <= 11){
+                        convertedEndTime =  `${ modulusEndTime == 0? "12:"+(minutes <=9? "0"+String(minutes): minutes)+"AM" : (modulusEndTime <=9? "0"+String(modulusEndTime): modulusEndTime) + ":" + (minutes <=9? "0"+String(minutes): minutes)+"AM"}`;
+                    }
+                    else {
+                        convertedEndTime =  `${modulusEndTime == 0? "12:"+(minutes <=9? "0"+String(minutes): minutes)+"PM" : (modulusEndTime <=9? "0"+String(modulusEndTime): modulusEndTime) + ":" + (minutes <=9? "0"+String(minutes): minutes)+"PM"}`;
+                    }
+
+                    for(const stds of classroom[id]["admitted_students"]){
+                        if(stds["fullName"] == "none"){
+                            continue;
+                        }
+
+                        if(stds["fullName"] == std["info"]["fullName"]){
+                            var newRow = `
+                            <div class="class" onclick= ${`"generateqr('${classroom[id]["current_class_id"]}')"`}>
+                                
+                                ${classroom[id]["current_class_id"] == "No ID"? "":`<div class="ongoing">
+                                    <label>Ongoing</label>
+                                    <span class="material-symbols-outlined" >
+                                        info
+                                    </span>
+                                </div>`}                            
+                                <label class="name">${classroom[id]["name"]}</label>
+                                <label >${classroom[id]["subject"]}</label>                            
+                                <label class="time">Time Schedule: <br>${convertedTime} - ${convertedEndTime}</label>
+                                <label class="time">Teacher: ${classroom[id]["teacher"]}</label>
+                            </div>
+                            `;
+                            class_container.innerHTML += newRow;
+                            
+                        }
+                    }
+                }   
+            }).catch(error => {
+                console.log(error);
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while and check your internet connection.");
+                });
+            },1000);
+        }
+        catch {
+            messageToAll("A problem occurred while loading classrooms. Please reload the page.");
+        }
+
+        function messageToAll(message){
+            var confirmPrompt = document.createElement("p");
+            confirmPrompt.setAttribute("class","register");
+            confirmPrompt.textContent = message;
+            document.body.append(confirmPrompt);
+        }
+
+        setInterval(()=>{
+            fetch(`https://qrsence-default-rtdb.firebaseio.com/accounts/users/${std["studentno"]}.json`).then(x => x.json()).then(result => {
+                document.getElementById("fullnamestd").textContent = result["fullName"];
+                document.getElementById("propic").style.backgroundImage = "none";
+                document.getElementById("propic").style.backgroundImage = `url('${result["profile_pic_link"]}')`;
+                document.getElementById("yearsec").textContent = result["year_section"];
+
+                if (String(result["year_section"]).includes("BSCS")){
+                    document.getElementById("depart").textContent = "College of Computing Studies";
+                }
+                else if (String(result["year_section"]).includes("BSED") || (String(result["year_section"]).includes("BEED"))){
+                    document.getElementById("depart").textContent = "College of Education";
+                }
+                else if (String(result["year_section"]).includes("BSHM")){
+                    document.getElementById("depart").textContent = "College of Hospitality Management";
+                }
+                notif_container.innerHTML = "";
+                notif_container.innerHTML += `<label style="font-size: 2rem;margin-bottom: 30px;margin-top: 30px; ">Activities</label>`;
+                result["history"].forEach(element => {
+                    var newRow = `
+                    <div class = "notification">
+                        <label class="info">${element["info"]}</label>
+                        <label class="date">${element["date"]}</label>
+                    </div>
+                    `;
+                    notif_container.innerHTML += newRow;    
+                });
+                document.getElementById("absent-stat").innerHTML = `Absent: ${result["absents"]} Classes`;
+                document.getElementById("late-stat").innerHTML = `Lates: ${result["lates"]} Classes`;
+                document.getElementById("present-stat").innerHTML = `Present: ${result["presents"]} Classes`;
+                console.log("update");
+            }).catch(error => {
+                    messageToAll("Firebase is not responding at the moment. Please wait for a while and check your internet connection.");
+                });
+        },1000);
+
+        function validateMuna(element){
+            var bagongPass = document.getElementById("newpass");
+            var lumaPass = document.getElementById("oldpass");
+            var ulitPass = document.getElementById("conpass");
+            console.log(lumaPass.value == std["info"]["login_details"]["password"]);   
+            if(lumaPass.value != std["info"]["login_details"]["password"]){
+                console.log("hindi");
+                var newWarning = document.createElement("p");
+                newWarning.setAttribute("class", "register");
+                newWarning.textContent = "The old password is incorrect.";
+                document.body.append(newWarning);
+                return false;
+            }
+            
+            else if(bagongPass.value != ulitPass.value){
+                var newWarning = document.createElement("p");
+                newWarning.setAttribute("class", "register");
+                newWarning.textContent = "The passwords are not equal.";
+                document.body.append(newWarning);
+                return false;
+            }
+            else {
+                
+                element.submit();
+            }
+            
+             
+            
+        }
+    </script>
+    
+</body>
+{%endblock%}
